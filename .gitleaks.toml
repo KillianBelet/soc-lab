@@ -1,0 +1,10 @@
+title = "soc-lab"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fichier d'exemple sans valeur réelle"
+paths = [
+  '''\.env\.example$''',
+]

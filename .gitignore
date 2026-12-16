@@ -1,0 +1,40 @@
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Identifiants CrowdSec générés
+crowdsec/config/local_api_credentials.yaml
+crowdsec/config/online_api_credentials.yaml
+crowdsec/config/*.key
+
+# Données et volumes des conteneurs
+crowdsec/data/
+crowdsec/db/
+wazuh/docker/volumes/
+wazuh/docker/config/wazuh_indexer_ssl_certs/
+*.db
+*.sqlite
+
+# Journaux et sorties
+*.log
+out/
+exports/
+
+# VM et disques
+*.qcow2
+*.vdi
+*.vmdk
+*.ova
+.vagrant/
+
+# Divers
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

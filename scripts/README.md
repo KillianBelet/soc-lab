@@ -1,0 +1,16 @@
+# scripts/
+
+| Fichier | Rôle | Statut |
+| --- | --- | --- |
+| `lib/guard.sh` | Garde-fou : refuse toute cible hors boucle locale ou réseau privé | prêt |
+| `lib/guard_test.sh` | Tests du garde-fou | prêt |
+| `gh-bootstrap.sh` | Crée les jalons et les étiquettes GitHub | prêt |
+| `labapp-logs.sh` | Génère les journaux d'authentification JSON de l'application fictive `labapp` | à venir (C2) |
+| `attacks/` | Attaques rejouables (force brute SSH, scans, injections) | à venir |
+| `export-*.sh` | Export des décisions CrowdSec et des alertes Wazuh | à venir |
+
+## Règles
+
+- Tout script qui envoie du trafic offensif source `lib/guard.sh` et appelle `assert_lab_target` en premier.
+- Scripts en `bash` avec `set -euo pipefail`, vérifiés par `shellcheck`.
+- Les adresses d'attaque simulées viennent des plages de documentation : `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`.

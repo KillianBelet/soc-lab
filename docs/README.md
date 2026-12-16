@@ -1,0 +1,19 @@
+# docs/
+
+| Document | Contenu | Statut |
+| --- | --- | --- |
+| [architecture.md](architecture.md) | Topologie, flux, ports, application de test `labapp` | prêt |
+| `cscli-map.md` | Carte des commandes `cscli` par usage | à venir |
+| `parsing-pipeline.md` | Pipeline de parsing CrowdSec (étapes s00, s01, s02) | à venir |
+| `crowdsec-wazuh.md` | CrowdSec et Wazuh ensemble : flux et corrélation | à venir |
+| [incident-report-template.md](incident-report-template.md) | Modèle de rapport d'incident | prêt |
+| [adr/](adr/) | Décisions d'architecture | en cours |
+
+## Décisions d'architecture (ADR)
+
+| N° | Titre |
+| --- | --- |
+| [0001](adr/0001-versions-epinglees.md) | Versions épinglées : CrowdSec 1.8.3 et Wazuh 4.14.11 |
+| [0002](adr/0002-plage-identifiants-regles-wazuh.md) | Plage d'identifiants des règles Wazuh maison |
+
+Nouvel ADR : copier [adr/0000-template.md](adr/0000-template.md), numéroter à la suite.

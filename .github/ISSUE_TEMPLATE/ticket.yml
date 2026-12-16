@@ -1,0 +1,58 @@
+name: Ticket du lab
+description: Une tâche à réaliser dans le lab, avec son critère d'achèvement
+title: "[module] Titre court"
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options:
+        - C1. Socle CrowdSec
+        - C2. Collecte et parsing
+        - C3. Scénarios et décisions
+        - C4. Remédiation et WAF
+        - C5. Échelle et renseignement
+        - W1. Socle Wazuh
+        - W2. Collecte et règles
+        - W3. Surveillance des postes
+        - W4. Réponse et intégrations
+        - W5. Exploitation et conformité
+        - Bonus
+    validations:
+      required: true
+  - type: textarea
+    id: objectif
+    attributes:
+      label: Objectif
+      description: Ce que la tâche doit permettre de démontrer.
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes
+      description: Commandes et fichiers concernés, dans l'ordre.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Vérification
+      description: Commande de contrôle et sortie attendue.
+    validations:
+      required: true
+  - type: textarea
+    id: fini-quand
+    attributes:
+      label: Fini quand
+      description: Critère observable et testable.
+    validations:
+      required: true
+  - type: checkboxes
+    id: garde-fous
+    attributes:
+      label: Garde-fous
+      options:
+        - label: Aucune clé ni mot de passe dans le code ou les journaux
+        - label: Cibles du lab uniquement
+        - label: Versions épinglées

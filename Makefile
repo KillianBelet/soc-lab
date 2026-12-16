@@ -1,0 +1,14 @@
+.PHONY: help lint test secrets
+
+help: ## Liste les commandes
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
+
+lint: ## yamllint et shellcheck
+	yamllint -c .yamllint.yml .
+	find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 -r shellcheck -x
+
+test: ## Tests du garde-fou
+	bash scripts/lib/guard_test.sh
+
+secrets: ## Recherche de secrets avec gitleaks
+	gitleaks detect --source . --config .gitleaks.toml --redact
