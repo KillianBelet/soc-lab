@@ -19,7 +19,7 @@ Version : CrowdSec 1.8.3 en Docker. Config dans le volume `cs-config` monté sur
 | `parsers/`, `postoverflows/`, `patterns/` | Parseurs, filtres d'après-débordement, motifs de regex | log processor |
 | `scenarios/`, `collections/`, `contexts/` | Scénarios, collections, contextes installés (liens vers `hub/`) | log processor |
 | `hub/` | Copie du Hub téléchargée. Éléments installés = liens : copier avant de modifier | cscli |
-| `dev.yaml`, `user.yaml` | Variantes de config (développement, utilisateur) | non utilisés ici (à vérifier) |
+| `dev.yaml`, `user.yaml` | Exemples de config (variantes dev et utilisateur, chemins en variables) livrés avec l'image | non utilisés : `config.yaml` fait foi |
 
 Autres emplacements : base SQLite `/var/lib/crowdsec/data/crowdsec.db` (alertes et décisions, purge après 168 h / 5000 entrées). Clé du composant OpenResty : `BOUNCER_KEY_OPENRESTY` dans `crowdsec/.env` (côté hôte, jamais versionné), côté moteur déclarée par la variable `BOUNCER_KEY_openresty` du compose.
 
@@ -45,7 +45,7 @@ Autres emplacements : base SQLite `/var/lib/crowdsec/data/crowdsec.db` (alertes 
 | Bannir ou débannir à la main | `cscli decisions add --ip X` ; `cscli decisions delete --ip X` |
 
 ## Où changer quoi
-- **Durée d'un ban** : `profiles.yaml` (`duration`). Surcharger plutôt que modifier si possible.
+- **Durée d'un ban** : `profiles.yaml`, champ `duration` (4h par défaut, profils `default_ip_remediation` et `default_range_remediation`). Une durée progressive est prévue en commentaire (`duration_expr`). Notifications : décommenter les lignes `notifications` et configurer le fichier correspondant dans `notifications/`.
 - **Ajouter une source de logs** : un fichier dans `acquis.d/` (monté depuis `crowdsec/config/acquis.d/`).
 - **Clé d'un composant** : `.env` + variable du compose ; liste avec `cscli bouncers list`.
 - **Installer un élément du Hub** : `cscli collections install ...` ou variable `COLLECTIONS` du compose.
