@@ -1,0 +1,6 @@
+---
+source: docker
+container_name:
+  - crowdsec-web-1
+labels:
+  type: nginx
