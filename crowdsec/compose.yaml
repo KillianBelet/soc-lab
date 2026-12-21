@@ -4,6 +4,7 @@ services:
     image: crowdsecurity/crowdsec:v1.8.3
     environment:
       COLLECTIONS: "crowdsecurity/nginx crowdsecurity/linux"
+      DISABLE_PARSERS: "crowdsecurity/whitelists"
       BOUNCER_KEY_openresty: ${BOUNCER_KEY_OPENRESTY}
     volumes:
       - ./config/acquis.d:/etc/crowdsec/acquis.d
@@ -25,6 +26,10 @@ services:
     depends_on: [crowdsec, juice-shop]
   juice-shop:
     image: bkimminich/juice-shop@sha256:c8288fd89be5f223479806211603c3de10c62fc650bba101772f2aef5abeef0d  # 20.5.0
+  attaquant:
+    build: ../scripts/attaquant
+    profiles: [ attaque ]
+    depends_on: [ web ]
 volumes:
   cs-config: {}
   cs-data: {}
