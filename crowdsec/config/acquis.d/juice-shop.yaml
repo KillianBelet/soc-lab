@@ -1,0 +1,7 @@
+---
+# Aucun parseur ne reconnaît ce type : les lignes restent volontairement « non parsées ».
+source: docker
+container_name:
+  - crowdsec-juice-shop-1
+labels:
+  type: juice-shop
