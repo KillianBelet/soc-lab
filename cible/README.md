@@ -35,7 +35,7 @@ La détection automatique du paquet (`cscli setup unattended`) est désactivée 
 ## Vérifier
 
 ```bash
-IP_VM=10.97.0.73   # multipass info cible
+IP_VM=$(multipass info cible | awk '/IPv4/{print $2}')
 for i in 1 2 3; do ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new "intrus@$IP_VM" true; done
 curl -s -o /dev/null "http://$IP_VM/"; curl -s -o /dev/null "http://$IP_VM/absent"
 multipass exec cible -- sudo cscli metrics show acquisition
