@@ -1,0 +1,8 @@
+---
+# Exemple volontaire : aucun parseur CrowdSec ne gère le type « juice-shop ».
+# Ces lignes sont lues mais apparaissent en « Lines unparsed » dans les métriques.
+source: docker
+container_name:
+  - crowdsec-juice-shop-1
+labels:
+  type: juice-shop
