@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | [architecture.md](architecture.md) | Topologie, flux, ports, application de test `labapp` | prêt |
 | `cscli-map.md` | Carte des commandes `cscli` par usage | à venir |
-| `parsing-pipeline.md` | Pipeline de parsing CrowdSec (étapes s00, s01, s02) | à venir |
+| [crowdsec/pipeline.md](crowdsec/pipeline.md) | Pipeline de parsing CrowdSec (étapes s00, s01, s02) | prêt |
 | `crowdsec-wazuh.md` | CrowdSec et Wazuh ensemble : flux et corrélation | à venir |
 | [incident-report-template.md](incident-report-template.md) | Modèle de rapport d'incident | prêt |
 | [adr/](adr/) | Décisions d'architecture | en cours |
