@@ -1,0 +1,5 @@
+{"time":"2026-12-25T10:00:00Z","app":"labapp","event":"login_failed","user":"claire","src_ip":"203.0.113.7"}
+{"time":"2026-12-25T10:00:02Z","app":"labapp","event":"login_failed","user":"admin","src_ip":"203.0.113.7"}
+{"time":"2026-12-25T10:00:05Z","app":"labapp","event":"login_success","user":"claire","src_ip":"198.51.100.20"}
+{"time":"2026-12-25T10:00:09Z","app":"labapp","event":"login_success","user":"karim","src_ip":"192.0.2.15"}
+{"time":"2026-12-25T10:00:12Z","app":"labapp","event":"login_failed","user":"cla

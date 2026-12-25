@@ -30,6 +30,13 @@ jobs:
       - name: Tests du garde-fou
         run: bash scripts/lib/guard_test.sh
 
+  hubtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tests des parseurs CrowdSec
+        run: bash crowdsec/tests/hubtest.sh
+
   gitleaks:
     runs-on: ubuntu-latest
     steps:

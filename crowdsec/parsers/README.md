@@ -24,3 +24,11 @@ multipass exec cible -- sudo cscli metrics show acquisition
 ```
 
 Attendu : `killianbelet/labapp-logs` en vert à `s01-parse`, puis 10 lignes lues et 10 parsées pour `file:/var/log/labapp/auth.log`.
+
+## Tester sans la VM
+
+```bash
+make hubtest
+```
+
+Attendu : `labapp-logs ✅ 27`. Le test compare le résultat du parseur sur 5 lignes d'exemple aux affirmations de `../tests/hubtest/labapp-logs/parser.assert`. La CI le lance à chaque demande de fusion.

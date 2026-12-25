@@ -22,6 +22,7 @@ wazuh/docker/config/wazuh_indexer_ssl_certs/
 
 # Journaux et sorties
 *.log
+!crowdsec/tests/hubtest/*/*.log
 out/
 exports/
 

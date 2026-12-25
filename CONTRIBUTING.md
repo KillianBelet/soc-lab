@@ -21,6 +21,7 @@
 ```bash
 make lint      # yamllint et shellcheck
 make test      # tests du garde-fou
+make hubtest   # tests des parseurs CrowdSec (Docker requis)
 make secrets   # gitleaks (si installé)
 ```
 
