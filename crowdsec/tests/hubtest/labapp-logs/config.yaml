@@ -1,0 +1,7 @@
+---
+parsers:
+  - crowdsecurity/syslog-logs
+  - ./parsers/s01-parse/killianbelet/labapp-logs.yaml
+  - crowdsecurity/dateparse-enrich
+log_file: labapp-logs.log
+log_type: labapp
