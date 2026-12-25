@@ -1,0 +1,19 @@
+---
+name: killianbelet/labapp-logs
+description: "Journaux d'authentification JSON de labapp"
+filter: "evt.Parsed.program == 'labapp'"
+onsuccess: next_stage
+nodes:
+  # Lit le JSON et le range dans evt.Unmarshaled.labapp. Une ligne mal formée est refusée.
+  - filter: "UnmarshalJSON(evt.Parsed.message, evt.Unmarshaled, 'labapp') in ['', nil]"
+    statics:
+      - meta: service
+        value: labapp
+      - meta: log_type
+        expression: "'labapp_' + evt.Unmarshaled.labapp.event"
+      - meta: source_ip
+        expression: evt.Unmarshaled.labapp.src_ip
+      - meta: target_user
+        expression: evt.Unmarshaled.labapp.user
+      - target: evt.StrTime
+        expression: evt.Unmarshaled.labapp.time

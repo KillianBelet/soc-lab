@@ -29,6 +29,7 @@ Le script installe nginx et CrowdSec 1.8.3, copie `acquis.d/` dans `/etc/crowdse
 | --- | --- | --- |
 | `acquis.d/ssh.yaml` | journald, unité `ssh.service` | `syslog` |
 | `acquis.d/nginx.yaml` | fichiers `/var/log/nginx/access.log` et `error.log` | `nginx` |
+| `acquis.d/labapp.yaml` | fichier `/var/log/labapp/auth.log` | `labapp` |
 
 La détection automatique du paquet (`cscli setup unattended`) est désactivée : elle créerait `sshd.yaml` sur `/var/log/auth.log`, et les lignes SSH seraient lues deux fois.
 
