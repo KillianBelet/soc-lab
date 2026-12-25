@@ -38,3 +38,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Étiquettes de téléchargement Windows
+*:Zone.Identifier
