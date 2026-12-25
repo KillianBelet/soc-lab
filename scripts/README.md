@@ -6,6 +6,8 @@
 | `lib/guard_test.sh` | Tests du garde-fou | prêt |
 | `gh-bootstrap.sh` | Crée les jalons et les étiquettes GitHub | prêt |
 | `labapp-logs.sh` | Génère les journaux d'authentification JSON de l'application fictive `labapp` | prêt |
+| `journal-nginx.sh` | Génère un journal nginx fictif d'une journée, avec une attaque et un faux suspect | prêt |
+| `rejeu.sh` | Rejoue un ancien journal dans un CrowdSec jetable | prêt |
 | `attacks/` | Attaques rejouables (force brute SSH, scans, injections) | à venir |
 | `export-*.sh` | Export des décisions CrowdSec et des alertes Wazuh | à venir |
 
