@@ -1,0 +1,13 @@
+---
+# Envoie chaque alerte en JSON au conteneur « recepteur ».
+# Pour un vrai service (Slack, Teams...), l'adresse contient souvent un secret :
+# ne pas la versionner.
+type: http
+name: http_default  # nom utilisé dans profiles.yaml
+log_level: info
+format: |
+  {{.|toJson}}
+url: http://recepteur:8080/crowdsec
+method: POST
+headers:
+  Content-Type: application/json

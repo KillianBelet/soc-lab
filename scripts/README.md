@@ -8,6 +8,7 @@
 | `labapp-logs.sh` | Génère les journaux d'authentification JSON de l'application fictive `labapp` | prêt |
 | `journal-nginx.sh` | Génère un journal nginx fictif d'une journée, avec une attaque et un faux suspect | prêt |
 | `rejeu.sh` | Rejoue un ancien journal dans un CrowdSec jetable | prêt |
+| `recidive.sh` | Simule une force brute SSH, pour voir le ban s'allonger à chaque récidive | prêt |
 | `attacks/` | Attaques rejouables (force brute SSH, scans, injections) | à venir |
 | `export-*.sh` | Export des décisions CrowdSec et des alertes Wazuh | à venir |
 

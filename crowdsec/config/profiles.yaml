@@ -1,0 +1,39 @@
+---
+# Profils : que faire quand un scénario lève une alerte ?
+# CrowdSec les lit de haut en bas. « on_success: break » arrête la lecture
+# au premier profil qui correspond : l'ordre compte.
+
+# 1. Attaque web : captcha. Un humain le résout et continue, un robot reste dehors.
+name: captcha_http
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Ip" && Alert.GetScenario() startsWith "crowdsecurity/http-"
+decisions:
+  - type: captcha
+    duration: 1h
+notifications:
+  - http_default
+on_success: break
+---
+# 2. Tout le reste : ban, plus long à chaque récidive (4 h, 8 h, 12 h...).
+# GetDecisionsCount compte les décisions déjà prises contre cette IP.
+name: default_ip_remediation
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Ip"
+decisions:
+  - type: ban
+    duration: 4h
+duration_expr: "Sprintf('%dh', (GetDecisionsCount(Alert.GetValue()) + 1) * 4)"
+notifications:
+  - http_default
+on_success: break
+---
+# 3. Une plage d'adresses entière : ban fixe (profil livré avec CrowdSec).
+name: default_range_remediation
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Range"
+decisions:
+  - type: ban
+    duration: 4h
+notifications:
+  - http_default
+on_success: break
