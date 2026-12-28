@@ -1,0 +1,6 @@
+---
+# Contexte : informations à joindre à chaque alerte, pour l'analyste qui la lira.
+# Ici, le compte visé par la connexion. Le nom vient du parseur labapp-logs.
+context:
+  target_user:
+    - evt.Meta.target_user
