@@ -1,0 +1,19 @@
+---
+type: leaky
+name: killianbelet/labapp-bf
+description: "Force brute sur labapp"
+filter: "evt.Meta.log_type == 'labapp_login_failed'"
+groupby: evt.Meta.source_ip
+# Le seau contient 5 échecs et en perd un toutes les 10 secondes : le 6e échec rapproché déborde.
+capacity: 5
+leakspeed: 10s
+blackhole: 1m
+labels:
+  service: labapp
+  behavior: "generic:bruteforce"
+  confidence: 3
+  spoofable: 0
+  classification:
+    - attack.T1110
+  label: "Force brute labapp"
+  remediation: true

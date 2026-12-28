@@ -1,0 +1,24 @@
+---
+type: conditional
+name: killianbelet/labapp-bf-success
+description: "Connexion réussie sur labapp après au moins 5 échecs"
+filter: "evt.Meta.log_type in ['labapp_login_failed', 'labapp_login_success']"
+groupby: evt.Meta.source_ip
+# Pas de limite de taille : c'est la condition qui fait déborder le seau.
+capacity: -1
+leakspeed: 1m
+# Le dernier événement doit être la réussite : une réussite suivie d'échecs ne compte pas.
+condition: |
+  queue.Queue[-1].Meta.log_type == 'labapp_login_success'
+  && count(queue.Queue, #.Meta.log_type == 'labapp_login_failed') >= 5
+blackhole: 1m
+labels:
+  service: labapp
+  behavior: "generic:bruteforce"
+  confidence: 3
+  spoofable: 0
+  classification:
+    - attack.T1110
+    - attack.T1078
+  label: "Connexion réussie après force brute sur labapp"
+  remediation: true

@@ -24,7 +24,7 @@ journal="$(realpath "$2")"
 # shellcheck disable=SC2016  # variables lues dans le conteneur
 docker run --rm -e TYPE="$1" -e MODE="$mode" \
   -v "$journal:/rejeu/journal.log:ro" \
-  -v "$racine/crowdsec/parsers:/maison:ro" \
+  -v "$racine/crowdsec:/maison:ro" \
   --entrypoint bash "$IMAGE" -c '
     set -euo pipefail
     journaux=/tmp/details.log
@@ -36,7 +36,8 @@ docker run --rm -e TYPE="$1" -e MODE="$mode" \
     echo "Installation des détections nginx et SSH..."
     cscli hub update >>"$journaux" 2>&1
     cscli collections install crowdsecurity/linux crowdsecurity/nginx >>"$journaux" 2>&1
-    cp /maison/s01-parse/*.yaml /etc/crowdsec/parsers/s01-parse/
+    cp /maison/parsers/s01-parse/*.yaml /etc/crowdsec/parsers/s01-parse/
+    cp /maison/scenarios/*.yaml /etc/crowdsec/scenarios/
     cscli machines add rejeu --auto --force >>"$journaux" 2>&1
 
     # Un LAPI local reçoit les alertes. -no-capi coupe les échanges avec CrowdSec.
