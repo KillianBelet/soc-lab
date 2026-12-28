@@ -9,6 +9,7 @@
 | [crowdsec/nouveau-scenario.md](crowdsec/nouveau-scenario.md) | Mettre un scénario en production : tester, simuler, bloquer | prêt |
 | [crowdsec/sanctions.md](crowdsec/sanctions.md) | Choisir la sanction : profils, captcha, récidive, notification | prêt |
 | [crowdsec/autoriser.md](crowdsec/autoriser.md) | Qui ne jamais bannir : allowlists et listes blanches | prêt |
+| [crowdsec/urgence.md](crowdsec/urgence.md) | Fiche réflexe : bloquer ou débloquer en urgence | prêt |
 | `crowdsec-wazuh.md` | CrowdSec et Wazuh ensemble : flux et corrélation | à venir |
 | [incident-report-template.md](incident-report-template.md) | Modèle de rapport d'incident | prêt |
 | [adr/](adr/) | Décisions d'architecture | en cours |
