@@ -1,6 +1,6 @@
 # Pile CrowdSec
 
-CrowdSec 1.8.3 (LAPI + log processor), OpenResty avec composant de remédiation, Juice Shop. Tout écoute sur 127.0.0.1.
+CrowdSec 1.8.3 (LAPI + log processor), OpenResty avec composant de remédiation, Juice Shop, et un récepteur qui affiche les notifications. Tout écoute sur 127.0.0.1.
 
 ## Démarrage
 1. `echo "BOUNCER_KEY_OPENRESTY=$(openssl rand -hex 32)" > .env` (jamais versionné)
@@ -30,6 +30,10 @@ docker compose exec crowdsec cscli metrics show acquisition
 
 Les sources fichier et journald sont sur la VM : voir [`cible/`](../cible/README.md).
 
+## Sanctions
+
+`config/profiles.yaml` choisit la sanction : captcha pour les attaques web, ban de plus en plus long pour le reste. Chaque alerte est envoyée au conteneur `recepteur`. Voir [`docs/crowdsec/sanctions.md`](../docs/crowdsec/sanctions.md).
+
 ## Notes
 - Ne pas monter acquis.d en lecture seule : l'entrypoint copie la config dans /etc/crowdsec.
-- L'erreur « no recaptcha site key » est sans effet (captcha non utilisé).
+- Le captcha utilise des clés de test publiques : elles acceptent tout le monde.

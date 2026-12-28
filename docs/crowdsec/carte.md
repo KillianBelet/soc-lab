@@ -45,7 +45,7 @@ Autres emplacements : base SQLite `/var/lib/crowdsec/data/crowdsec.db` (alertes 
 | Bannir ou débannir à la main | `cscli decisions add --ip X` ; `cscli decisions delete --ip X` |
 
 ## Où changer quoi
-- **Durée d'un ban** : `profiles.yaml`, champ `duration` (4h par défaut, profils `default_ip_remediation` et `default_range_remediation`). Une durée progressive est prévue en commentaire (`duration_expr`). Notifications : décommenter les lignes `notifications` et configurer le fichier correspondant dans `notifications/`.
+- **Durée d'un ban** : `crowdsec/config/profiles.yaml` (champs `duration` et `duration_expr`), puis redémarrer `crowdsec`. Notifications : `crowdsec/config/notifications/`. Voir [sanctions.md](sanctions.md).
 - **Ajouter une source de logs** : un fichier dans `acquis.d/` (monté depuis `crowdsec/config/acquis.d/`).
 - **Clé d'un composant** : `.env` + variable du compose ; liste avec `cscli bouncers list`.
 - **Installer un élément du Hub** : `cscli collections install ...` ou variable `COLLECTIONS` du compose.
