@@ -12,7 +12,7 @@ scripts/journal-nginx.sh > /tmp/rejeu/access.log   # journal fictif, à remplace
 scripts/rejeu.sh nginx /tmp/rejeu/access.log
 ```
 
-Le premier argument est le type du journal : `nginx`, `syslog` (SSH) ou `labapp`. Pour `labapp`, les lignes sont comprises, mais aucun scénario ne les juge encore.
+Le premier argument est le type du journal : `nginx`, `syslog` (SSH) ou `labapp`. Les parseurs et scénarios maison du dépôt sont installés dans le CrowdSec jetable.
 
 ## Résultat expliqué
 
