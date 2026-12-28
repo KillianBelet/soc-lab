@@ -55,8 +55,8 @@ Le détail (ports, flux, application de test `labapp`) est dans [docs/architectu
 
 ### CrowdSec
 
-- [ ] **C1. Socle** : moteur, LAPI, bouncer OpenResty, premier scan bloqué
-- [ ] **C2. Collecte et parsing** : sources d'acquisition, parseur et tests hubtest pour `labapp`
+- [x] **C1. Socle** : moteur, LAPI, bouncer OpenResty, premier scan bloqué
+- [x] **C2. Collecte et parsing** : sources d'acquisition, parseur et tests hubtest pour `labapp`
 - [ ] **C3. Scénarios et décisions** : scénarios maison, profils, listes d'autorisation
 - [ ] **C4. Remédiation et WAF** : bouncer pare-feu, règles AppSec, correctif virtuel
 - [ ] **C5. Échelle et renseignement** : plusieurs moteurs en TLS, PostgreSQL, métriques Prometheus et Grafana, CTI

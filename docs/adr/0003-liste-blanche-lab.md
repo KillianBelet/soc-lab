@@ -8,4 +8,7 @@ Désactiver ce parseur pour le lab uniquement, via `DISABLE_PARSERS: "crowdsecur
 
 ## Conséquences
 - Les attaques depuis le réseau du lab sont détectées et bloquées.
-- Risque : un poste légitime du réseau privé peut être banni. En production, on garde la liste blanche et on utilise des allowlists (jour 3).
+- Risque : un poste légitime du réseau privé peut être banni. En production, on garde la liste blanche et on utilise des allowlists.
+
+## Mise à jour du 28 décembre 2026
+Le risque est traité par l'allowlist centralisée `lab-admin`, qui contient la seule adresse du poste. Le reste du réseau privé, dont le conteneur attaquant, reste surveillé. Voir [autoriser.md](../crowdsec/autoriser.md).

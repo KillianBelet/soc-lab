@@ -1,0 +1,11 @@
+---
+# Liste blanche de parseur : ignore les lignes de la sonde de supervision.
+# Les trois conditions sont réunies par « && » : la page exacte, en lecture (GET), avec un succès (200).
+# Une condition plus large (tout /rest/ par exemple) cacherait de vraies attaques.
+name: killianbelet/lab-whitelist
+description: "Ignore la sonde de supervision de Juice Shop"
+filter: "evt.Meta.service == 'http'"
+whitelist:
+  reason: "sonde de supervision Juice Shop"
+  expression:
+    - "evt.Meta.http_path == '/rest/admin/application-version' && evt.Meta.http_verb == 'GET' && evt.Meta.http_status == '200'"

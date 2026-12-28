@@ -10,6 +10,7 @@ services:
       - ./config/acquis.d:/etc/crowdsec/acquis.d
       - ./config/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
       - ./config/notifications/http.yaml:/etc/crowdsec/notifications/http.yaml:ro
+      - ./parsers/s02-enrich/lab-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/lab-whitelist.yaml:ro
       - cs-config:/etc/crowdsec
       - cs-data:/var/lib/crowdsec/data
       - /var/run/docker.sock:/var/run/docker.sock:ro

@@ -3,6 +3,7 @@
 | Fichier | Rôle |
 | --- | --- |
 | `s01-parse/labapp-logs.yaml` | Journaux d'authentification JSON de `labapp` : remplit `source_ip`, `target_user` et `log_type` (`labapp_login_failed`, `labapp_login_success`) |
+| `s02-enrich/lab-whitelist.yaml` | Liste blanche : ignore la sonde de supervision de Juice Shop. Chargée par `compose.yaml` |
 
 ## Installer sur la VM cible
 

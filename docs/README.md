@@ -8,6 +8,7 @@
 | [crowdsec/rejeu.md](crowdsec/rejeu.md) | Rejouer un ancien journal pour y chercher une attaque | prêt |
 | [crowdsec/nouveau-scenario.md](crowdsec/nouveau-scenario.md) | Mettre un scénario en production : tester, simuler, bloquer | prêt |
 | [crowdsec/sanctions.md](crowdsec/sanctions.md) | Choisir la sanction : profils, captcha, récidive, notification | prêt |
+| [crowdsec/autoriser.md](crowdsec/autoriser.md) | Qui ne jamais bannir : allowlists et listes blanches | prêt |
 | `crowdsec-wazuh.md` | CrowdSec et Wazuh ensemble : flux et corrélation | à venir |
 | [incident-report-template.md](incident-report-template.md) | Modèle de rapport d'incident | prêt |
 | [adr/](adr/) | Décisions d'architecture | en cours |
@@ -18,5 +19,6 @@
 | --- | --- |
 | [0001](adr/0001-versions-epinglees.md) | Versions épinglées : CrowdSec 1.8.3 et Wazuh 4.14.11 |
 | [0002](adr/0002-plage-identifiants-regles-wazuh.md) | Plage d'identifiants des règles Wazuh maison |
+| [0003](adr/0003-liste-blanche-lab.md) | Désactiver la liste blanche des IP privées dans le lab |
 
 Nouvel ADR : copier [adr/0000-template.md](adr/0000-template.md), numéroter à la suite.
