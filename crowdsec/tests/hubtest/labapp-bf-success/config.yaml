@@ -1,0 +1,11 @@
+---
+parsers:
+  - crowdsecurity/syslog-logs
+  - ./parsers/s01-parse/killianbelet/labapp-logs.yaml
+  - crowdsecurity/dateparse-enrich
+scenarios:
+  - ./scenarios/killianbelet/labapp-bf-success.yaml
+log_file: labapp-bf-success.log
+log_type: labapp
+# Le parseur a son propre test (labapp-logs).
+ignore_parsers: true
