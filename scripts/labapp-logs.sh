@@ -3,6 +3,7 @@
 #
 # Usage :
 #   labapp-logs.sh normal                      connexions ordinaires, une seule erreur de frappe
+#   labapp-logs.sh oubli IP                    5 erreurs de mot de passe, puis une connexion réussie
 #   labapp-logs.sh bruteforce IP               10 échecs depuis la même IP
 #   labapp-logs.sh bruteforce-puis-succes IP   10 échecs, puis une connexion réussie
 #
@@ -13,7 +14,7 @@ set -euo pipefail
 LOG="${LABAPP_LOG:-/var/log/labapp/auth.log}"
 
 usage() {
-  echo "Usage : $0 normal | bruteforce IP | bruteforce-puis-succes IP" >&2
+  echo "Usage : $0 normal | oubli IP | bruteforce IP | bruteforce-puis-succes IP" >&2
   exit 1
 }
 
@@ -30,9 +31,10 @@ evenement() {
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" "$3" >>"$LOG"
 }
 
+# echecs NOMBRE IP
 echecs() {
-  for _ in {1..10}; do
-    evenement login_failed claire "$1"
+  for ((i = 0; i < $1; i++)); do
+    evenement login_failed claire "$2"
     sleep 0.2
   done
 }
@@ -40,7 +42,7 @@ echecs() {
 mode="${1:-}"
 case "$mode" in
   normal) ;;
-  bruteforce | bruteforce-puis-succes) verifier_ip "${2:-}" ;;
+  oubli | bruteforce | bruteforce-puis-succes) verifier_ip "${2:-}" ;;
   *) usage ;;
 esac
 
@@ -53,11 +55,15 @@ case "$mode" in
     evenement login_success karim 198.51.100.20
     evenement login_success lea 198.51.100.30
     ;;
+  oubli)
+    echecs 5 "$2"
+    evenement login_success claire "$2"
+    ;;
   bruteforce)
-    echecs "$2"
+    echecs 10 "$2"
     ;;
   bruteforce-puis-succes)
-    echecs "$2"
+    echecs 10 "$2"
     evenement login_success claire "$2"
     ;;
 esac

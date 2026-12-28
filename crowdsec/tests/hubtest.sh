@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Teste les parseurs maison avec « cscli hubtest », dans l'image Docker de CrowdSec.
-# Si un parser.assert est absent ou vide, hubtest échoue et propose des assertions à relire.
+# Teste les parseurs et scénarios maison avec « cscli hubtest », dans l'image Docker de CrowdSec.
+# Si un parser.assert ou scenario.assert est absent ou vide, hubtest échoue et propose des assertions à relire.
 set -euo pipefail
 
 IMAGE="crowdsecurity/crowdsec:v1.8.3"
@@ -24,6 +24,8 @@ for etape in "$racine"/crowdsec/parsers/s0*/; do
   mkdir -p "$destination"
   cp "$etape"*.yaml "$destination/"
 done
+mkdir -p "$hub/scenarios/killianbelet"
+cp "$racine"/crowdsec/scenarios/*.yaml "$hub/scenarios/killianbelet/"
 cp -R "$racine"/crowdsec/tests/hubtest/. "$hub/.tests/"
 
 # L'image range sa configuration dans /staging, hubtest la cherche dans /etc/crowdsec.

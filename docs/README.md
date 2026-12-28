@@ -6,6 +6,7 @@
 | `cscli-map.md` | Carte des commandes `cscli` par usage | à venir |
 | [crowdsec/pipeline.md](crowdsec/pipeline.md) | Pipeline de parsing CrowdSec (étapes s00, s01, s02) | prêt |
 | [crowdsec/rejeu.md](crowdsec/rejeu.md) | Rejouer un ancien journal pour y chercher une attaque | prêt |
+| [crowdsec/nouveau-scenario.md](crowdsec/nouveau-scenario.md) | Mettre un scénario en production : tester, simuler, bloquer | prêt |
 | `crowdsec-wazuh.md` | CrowdSec et Wazuh ensemble : flux et corrélation | à venir |
 | [incident-report-template.md](incident-report-template.md) | Modèle de rapport d'incident | prêt |
 | [adr/](adr/) | Décisions d'architecture | en cours |

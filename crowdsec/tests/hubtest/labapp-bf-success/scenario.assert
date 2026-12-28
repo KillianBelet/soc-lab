@@ -1,0 +1,10 @@
+len(results) == 1
+"203.0.113.7" in results[0].Overflow.GetSources()
+results[0].Overflow.Sources["203.0.113.7"].IP == "203.0.113.7"
+results[0].Overflow.Sources["203.0.113.7"].GetScope() == "Ip"
+results[0].Overflow.Sources["203.0.113.7"].GetValue() == "203.0.113.7"
+results[0].Overflow.Alert.GetScenario() == "killianbelet/labapp-bf-success"
+results[0].Overflow.Alert.Remediation == true
+results[0].Overflow.Alert.GetEventsCount() == 6
+results[0].Overflow.Alert.Events[-1].GetMeta("log_type") == "labapp_login_success"
+results[0].Overflow.Alert.Events[-1].GetMeta("target_user") == "claire"
