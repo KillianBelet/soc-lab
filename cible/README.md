@@ -45,6 +45,38 @@ multipass exec cible -- sudo cscli metrics show parsers
 
 Attendu : des lignes lues et parsées pour `file:/var/log/nginx/access.log` et `journalctl:journalctl-_SYSTEMD_UNIT=ssh.service`. `error.log` n'apparaît que si nginx y écrit une erreur.
 
+## Installer le pare-feu
+
+CrowdSec décide, mais ne bloque rien seul. Sur la VM, c'est un composant (*bouncer*) qui applique les bans, avec le pare-feu `nftables` de Linux.
+
+```bash
+multipass exec cible -- mkdir -p soc-lab
+multipass transfer -r cible cible:soc-lab/
+multipass transfer -r scripts cible:soc-lab/
+multipass exec cible -- sudo bash soc-lab/cible/installer-pare-feu.sh
+```
+
+Le script autorise d'abord l'adresse du poste dans l'allowlist `lab-admin`. Multipass pilote la VM par SSH : si le poste était banni, `multipass exec` ne répondrait plus.
+
+Le pare-feu interroge CrowdSec toutes les 10 secondes (`update_frequency` dans `/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml`). Un ban ou un déblocage prend donc quelques secondes.
+
+### Vérifier
+
+```bash
+multipass exec cible -- sudo bash soc-lab/scripts/attaques/ssh-bf.sh attaque
+multipass exec cible -- sudo nft list set ip crowdsec crowdsec-blacklists-crowdsec
+multipass exec cible -- sudo cscli decisions delete --ip 198.51.100.66
+sleep 12
+multipass exec cible -- sudo bash soc-lab/scripts/attaques/ssh-bf.sh essai
+multipass exec cible -- sudo bash soc-lab/scripts/attaques/ssh-bf.sh nettoyer
+```
+
+Attendu : l'attaque finit par « plus de réponse, l'attaquant est bloqué », son adresse est dans la liste de `nftables`, puis SSH lui répond à nouveau après la suppression du ban.
+
+L'attaquant est isolé **dans** la VM, avec sa propre adresse (`198.51.100.66`). Une attaque lancée depuis un conteneur du poste pourrait arriver avec l'adresse du poste, et le test bannirait l'administrateur au lieu de l'attaquant.
+
+Éviter `nft list ruleset` : il affiche aussi les milliers d'adresses de la liste communautaire.
+
 ## Statut
 
-Reste à venir : bouncer pare-feu, agent Wazuh, `auditd`, raccordement au LAPI central.
+Reste à venir : agent Wazuh, `auditd`, raccordement au LAPI central.
