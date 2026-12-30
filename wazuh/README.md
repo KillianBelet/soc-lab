@@ -4,13 +4,62 @@ Wazuh **4.14.11** : indexeur, serveur, tableau de bord, agents.
 
 | Dossier | Contenu | Module |
 | --- | --- | --- |
-| `docker/` | Surcharge de wazuh-docker 4.14.11 (certificats générés localement et ignorés par Git) | W1 |
+| `compose.yaml` | Point d'entrée : le fichier officiel de Wazuh, puis nos réglages | W1 |
+| `docker/` | Nos réglages par-dessus wazuh-docker 4.14.11, préparation et vérification | W1 |
 | `decoders/` | Décodeurs maison (`labapp`, JSON CrowdSec) | W2 |
 | `rules/` | Règles maison, identifiants à partir de 100500 | W2, W4 |
 | `cdb/` | Listes CDB (IP d'administration, IP connues) | W2 |
 | `sca/` | Politiques SCA maison | W3 |
 | `active-response/` | Scripts de réponse active | W4 |
 | `integrations/` | Intégrations `custom-*` (webhook, etc.) | W4 |
+
+## Installer
+
+Prérequis : `sysctl vm.max_map_count` doit valoir au moins 262144, sinon l'indexeur ne démarre pas.
+
+```bash
+bash wazuh/docker/preparer.sh                    # une seule fois
+docker compose -f wazuh/compose.yaml up -d       # puis attendre une à deux minutes
+bash wazuh/docker/verifier.sh
+```
+
+Tableau de bord : <https://localhost:8443>, compte `admin`, mot de passe `INDEXER_PASSWORD` du fichier `wazuh/.env`. Le navigateur affiche un avertissement : le certificat est signé par nous, pas par une autorité connue.
+
+`preparer.sh` télécharge les fichiers officiels dans `docker/officiel/`, tire les mots de passe au hasard et crée les certificats. Rien de tout cela n'est versionné.
+
+## Les trois conteneurs
+
+| Conteneur | Rôle | Port sur le poste |
+| --- | --- | --- |
+| `wazuh.manager` | le serveur : reçoit les journaux, applique les règles, crée les alertes | 1514 et 1515 (agents), 55000 (API) |
+| `wazuh.indexer` | la base de données des alertes | 9200 |
+| `wazuh.dashboard` | la page web | 8443 |
+
+## Ce que le lab change à la version officielle
+
+| Réglage | Officiel | Ici |
+| --- | --- | --- |
+| Mots de passe | publics, les mêmes pour tous | tirés au hasard, dans `wazuh/.env` |
+| Comptes de démonstration (`readall`, `logstash`...) | présents | retirés |
+| Ports | ouverts sur toutes les interfaces | `127.0.0.1` seulement |
+| Port 514 (syslog) | ouvert | retiré, inutilisé |
+| Démarrage avec Docker | toujours | à la demande |
+
+## Ouvrir 1514 et 1515 à la VM
+
+```bash
+multipass exec cible -- ip route show default    # l'adresse du poste suit le mot « via »
+```
+
+Mettre cette adresse dans `ADRESSE_AGENTS` (fichier `wazuh/.env`), puis relancer `up -d`. Les deux ports n'écoutent alors que sur le réseau privé de la VM.
+
+Démarrer la VM avant Wazuh : si cette adresse n'existe pas encore, Docker refuse de démarrer le serveur (`cannot assign requested address`).
+
+## À savoir
+
+- **Mémoire** : environ 2,6 Go au repos, sans agent, mesurés le 30 décembre 2026. Arrêter la pile avec `docker compose -f wazuh/compose.yaml stop`.
+- **Changer un mot de passe dans `.env` ne suffit pas** : l'indexeur a enregistré le sien au premier démarrage. Dans ce lab, le plus simple est de tout recréer.
+- **Tout recréer** efface les alertes : `docker compose -f wazuh/compose.yaml down -v`, puis `sudo rm -rf wazuh/docker/officiel wazuh/.env`, puis `preparer.sh`.
 
 ## Plages d'identifiants des règles maison
 
@@ -30,4 +79,4 @@ Chaque règle est accompagnée d'un cas de test pour `wazuh-logtest` (entrée, r
 
 ## Statut
 
-Dossiers prêts, contenu à venir.
+Pile installée. Agents, décodeurs et règles à venir.

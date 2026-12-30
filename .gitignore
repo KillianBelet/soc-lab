@@ -16,7 +16,7 @@ crowdsec/config/*.key
 crowdsec/data/
 crowdsec/db/
 wazuh/docker/volumes/
-wazuh/docker/config/wazuh_indexer_ssl_certs/
+wazuh/docker/officiel/
 *.db
 *.sqlite
 
