@@ -1,0 +1,11 @@
+---
+# Exceptions de l'OWASP CRS pour Juice Shop : une règle qui gêne de vrais visiteurs
+# est retirée sur l'adresse concernée seulement, jamais sur tout le site.
+name: killianbelet/lab-exclusions
+pre_eval:
+  # Faux positif mesuré : Juice Shop échange en continu avec le navigateur par /socket.io/,
+  # en « text/plain ». La règle 920420 refuse ce type de contenu.
+  - filter: req.URL.Path startsWith "/socket.io/"
+    apply:
+      - RemoveOutBandRuleByID(920420)
+      - RemoveInBandRuleByID(920420)

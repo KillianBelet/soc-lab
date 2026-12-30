@@ -18,6 +18,8 @@ visiteur -> OpenResty -- « je laisse passer ? » --> CrowdSec (port 7422)
 | Élément | Où | Rôle |
 | --- | --- | --- |
 | Collection `crowdsecurity/appsec-virtual-patching` | `compose.yaml` | une règle par faille connue |
+| Collections `crowdsecurity/crs-4.31` et `crs-4.31-inband` | `compose.yaml` | règles générales OWASP CRS, en observation ou en blocage |
+| `lab-exclusions.yaml` | `crowdsec/appsec-configs/` | exceptions pour Juice Shop |
 | Écoute sur le port 7422 | `config/acquis.d/appsec.yaml` | CrowdSec attend les requêtes à examiner |
 | `APPSEC_URL` | `compose.yaml`, service `web` | OpenResty sait à qui demander |
 
@@ -43,7 +45,7 @@ docker compose -f crowdsec/compose.yaml exec crowdsec cscli metrics show appsec
 
 Attendu : 200, 403, 200, 403, puis 403. La troisième requête prouve que seule l'attaque était refusée. La cinquième prouve que l'adresse est maintenant bannie.
 
-Quatre alertes, pour deux attaques :
+Quatre alertes, pour deux attaques (mesure avec le virtual patching seul) :
 
 | Raison | Type | Vu par | Décision |
 | --- | --- | --- | --- |
@@ -53,6 +55,8 @@ Quatre alertes, pour deux attaques :
 | `CVE-2017-9841` | `crowdsec` | les journaux : une requête refusée y est écrite aussi | ban |
 
 L'attaque PHPUnit suffit donc à bannir à elle seule, par les journaux. `cscli decisions list` n'affiche que le ban le plus long et résume l'autre par « 1 duplicated entries skipped ».
+
+Avec le CRS en blocage, les codes sont les mêmes, mais les alertes changent : la raison devient un score ou le nom d'une règle CRS, et `appsec-vpatch` n'apparaît plus. Le ban vient alors de `CVE-2017-9841`.
 
 `cscli alerts list --ip ADRESSE` ne montre que les alertes qui ont une décision : les alertes `waf` n'y sont pas.
 
@@ -64,10 +68,43 @@ docker compose -f crowdsec/compose.yaml exec crowdsec cat /etc/crowdsec/appsec-r
 
 Pour lever le ban : `cscli decisions delete --ip ADRESSE`.
 
+## Règles générales : OWASP CRS
+
+Le virtual patching reconnaît une faille précise, comme un avis de recherche. L'OWASP CRS reconnaît une attaque à sa **forme** : injection SQL, script caché, lecture de fichier du serveur. Il voit donc des attaques nouvelles, mais peut se tromper sur un vrai visiteur.
+
+Chaque règle qui correspond ajoute des points. À partir de 5, la requête est jugée dangereuse. Dans les alertes : `anomaly score block: sql_injection: 5`.
+
+| Mode | Dans `appsec.yaml` | Requête d'attaque | Ban de l'adresse |
+| --- | --- | --- | --- |
+| Observation (hors bande) | `crs-4.31` | passe | à la 6e requête suspecte rapprochée |
+| Blocage (en bande) | `crs-4.31-inband` | erreur 403 | à la 4e requête refusée rapprochée |
+
+**Observer n'est pas sans risque** : les requêtes passent, mais le ban est réel.
+
+### Mesures du 30 décembre 2026
+
+| Palier | Visite normale (`parcours-normal.sh`) | Attaques (`waf-crs.sh`) |
+| --- | --- | --- |
+| Observation | 6 fausses alertes, règle 920420, visiteur banni | les 6 passent, connexion admin sans mot de passe |
+| Observation et exception | aucune alerte | 6 alertes, puis ban |
+| Blocage et exception | aucune alerte | les 6 refusées, y compris envoyée en morceaux |
+
+Temps ajouté par le CRS sur la page d'accueil : environ 2 ms.
+
+### Le faux positif
+
+Juice Shop échange en continu avec le navigateur par `/socket.io/`, en `text/plain`. La règle 920420 refuse ce type de contenu. `lab-exclusions.yaml` retire cette règle sur `/socket.io/` seulement : les autres règles y restent actives, et 920420 reste active ailleurs.
+
+### Passer d'un palier à l'autre
+
+Modifier `appsec.yaml`, puis `docker compose -f crowdsec/compose.yaml restart crowdsec`. Ne pas activer deux versions du CRS dans le même mode : CrowdSec refuse de démarrer.
+
+L'envoi en morceaux (`Transfer-Encoding: chunked`) contournait le WAF (CVE-2026-44982). `waf-crs.sh` vérifie que ce n'est plus le cas.
+
 ## À savoir
 
 - **Une adresse de l'allowlist n'est pas arrêtée par le WAF.** Le test part donc du conteneur attaquant, pas du poste.
 - **Si CrowdSec ne répond plus, les requêtes passent** (`APPSEC_FAILURE_ACTION: passthrough`), mais chaque page attend environ 3 secondes. `deny` ferait l'inverse : une panne de CrowdSec couperait le site.
 - **Le port 7422 n'est pas publié** sur le poste : seuls les conteneurs du lab y accèdent.
 - **Configuration `virtual-patching` et non `appsec-default`** : la seconde attend aussi les règles de la collection `appsec-generic-rules`. Sans elles, CrowdSec refuse de démarrer.
-- **Le WAF ne connaît que ses règles.** Une faille propre au site passe, d'où les règles génériques et maison à venir.
+- **Le WAF ne connaît que ses règles.** Le CRS élargit aux attaques reconnaissables à leur forme. Une faille propre au site demande une règle maison, à venir.
