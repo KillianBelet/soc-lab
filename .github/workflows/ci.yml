@@ -36,6 +36,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Tests des parseurs et scénarios CrowdSec
         run: bash crowdsec/tests/hubtest.sh
+      - name: Tests des règles de pare-feu applicatif
+        run: bash crowdsec/tests/appsectest.sh
 
   gitleaks:
     runs-on: ubuntu-latest

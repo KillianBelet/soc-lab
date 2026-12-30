@@ -1,0 +1,6 @@
+---
+# Règles écrites pour ce site, en blocage.
+name: killianbelet/lab-regles
+default_remediation: ban
+inband_rules:
+  - killianbelet/vpatch-juiceshop-ftp

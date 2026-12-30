@@ -9,7 +9,9 @@ appsec_configs:
   # Attaques reconnues à leur forme (OWASP CRS) :
   # crs-4.31 observe sans refuser, crs-4.31-inband refuse.
   - crowdsecurity/crs-4.31-inband
-  # Exceptions pour Juice Shop, à activer après avoir mesuré les faux positifs.
+  # Exceptions pour Juice Shop.
   - killianbelet/lab-exclusions
+  # Règles écrites pour ce site.
+  - killianbelet/lab-regles
 labels:
   type: appsec

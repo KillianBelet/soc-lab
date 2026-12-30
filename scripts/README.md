@@ -14,6 +14,7 @@
 | `attaques/ssh-bf.sh` | Force brute SSH contre la VM, à lancer dans la VM | prêt |
 | `attaques/waf-vpatch.sh` | Deux attaques web connues, pour voir le WAF refuser puis bannir | prêt |
 | `attaques/waf-crs.sh` | Six attaques web reconnues à leur forme : injection SQL, XSS, lecture de fichier | prêt |
+| `attaques/waf-ftp.sh` | Fichiers oubliés dans `/ftp`, pour voir la règle maison refuser les secrets | prêt |
 | `attaques/` | Autres attaques rejouables | à venir |
 | `export-*.sh` | Export des décisions CrowdSec et des alertes Wazuh | à venir |
 

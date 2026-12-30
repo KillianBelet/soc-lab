@@ -20,6 +20,7 @@ visiteur -> OpenResty -- « je laisse passer ? » --> CrowdSec (port 7422)
 | Collection `crowdsecurity/appsec-virtual-patching` | `compose.yaml` | une règle par faille connue |
 | Collections `crowdsecurity/crs-4.31` et `crs-4.31-inband` | `compose.yaml` | règles générales OWASP CRS, en observation ou en blocage |
 | `lab-exclusions.yaml` | `crowdsec/appsec-configs/` | exceptions pour Juice Shop |
+| `vpatch-juiceshop-ftp.yaml` | `crowdsec/appsec-rules/` | règle maison pour `/ftp` |
 | Écoute sur le port 7422 | `config/acquis.d/appsec.yaml` | CrowdSec attend les requêtes à examiner |
 | `APPSEC_URL` | `compose.yaml`, service `web` | OpenResty sait à qui demander |
 
@@ -101,10 +102,32 @@ Modifier `appsec.yaml`, puis `docker compose -f crowdsec/compose.yaml restart cr
 
 L'envoi en morceaux (`Transfer-Encoding: chunked`) contournait le WAF (CVE-2026-44982). `waf-crs.sh` vérifie que ce n'est plus le cas.
 
+## Règle maison : `/ftp`
+
+Juice Shop laisse des fichiers secrets dans `/ftp`. Mesure du 30 décembre 2026, avec le virtual patching et le CRS en blocage :
+
+| Fichier | Sans la règle | Avec la règle |
+| --- | --- | --- |
+| Liste `/ftp`, `legal.md`, PDF des commandes | passe | passe |
+| `acquisitions.md`, projets de rachat | passe | refusé |
+| `incident-support.kdbx`, coffre de mots de passe | passe | refusé |
+| `coupons_2013.md.bak%2500.md`, sauvegarde | passe | refusé |
+| `package.json.bak` | refusé par le CRS, qui connaît ce nom | refusé |
+
+**Dire ce qui est permis, pas ce qui est interdit.** Interdire `.bak` laisserait sortir le coffre `.kdbx`. La règle refuse tout fichier de `/ftp`, sauf les fichiers publics. Un fichier oublié demain sera protégé aussi. En échange, tout nouveau fichier public doit être ajouté à la règle.
+
+**Les déguisements.** `%2500` est un `%00` encodé deux fois : le site croit lire un `.md`. La règle décode donc deux fois (`urldecode`) et passe tout en minuscules (`lowercase`) avant de comparer.
+
+**Lire l'alerte.** La raison affichée est « Enabling body inspection », un message du CRS sans gravité. Le nom de la règle maison est dans `cscli alerts inspect NUMÉRO`.
+
+**Tester** : `make hubtest` envoie 13 requêtes à un site vide, 8 à refuser et 5 à laisser passer. La CI le fait à chaque demande de fusion.
+
+La règle cache la fuite, elle ne la répare pas : le vrai correctif est de retirer ces fichiers du site.
+
 ## À savoir
 
 - **Une adresse de l'allowlist n'est pas arrêtée par le WAF.** Le test part donc du conteneur attaquant, pas du poste.
 - **Si CrowdSec ne répond plus, les requêtes passent** (`APPSEC_FAILURE_ACTION: passthrough`), mais chaque page attend environ 3 secondes. `deny` ferait l'inverse : une panne de CrowdSec couperait le site.
 - **Le port 7422 n'est pas publié** sur le poste : seuls les conteneurs du lab y accèdent.
 - **Configuration `virtual-patching` et non `appsec-default`** : la seconde attend aussi les règles de la collection `appsec-generic-rules`. Sans elles, CrowdSec refuse de démarrer.
-- **Le WAF ne connaît que ses règles.** Le CRS élargit aux attaques reconnaissables à leur forme. Une faille propre au site demande une règle maison, à venir.
+- **Le WAF ne connaît que ses règles.** Le CRS élargit aux attaques reconnaissables à leur forme. Une faille propre au site demande une règle maison.
