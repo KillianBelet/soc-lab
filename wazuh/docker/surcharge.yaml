@@ -14,6 +14,11 @@ services:
     environment:
       - INDEXER_PASSWORD=${INDEXER_PASSWORD:?lancer wazuh/docker/preparer.sh}
       - API_PASSWORD=${API_PASSWORD:?lancer wazuh/docker/preparer.sh}
+      - INSCRIPTION_PASSWORD=${INSCRIPTION_PASSWORD:?lancer wazuh/docker/preparer.sh}
+    volumes:
+      # Chemins relatifs à docker/officiel/single-node.
+      - ../../../config:/lab:ro
+      - ../../../config/demarrage.sh:/entrypoint-scripts/lab.sh:ro
 
   # L'indexeur : la base de données où les alertes sont rangées.
   wazuh.indexer:

@@ -23,9 +23,9 @@ if [[ "$(git -C "$officiel" rev-parse HEAD)" != "$commit" ]]; then
 fi
 
 echo "2. Mots de passe, dans wazuh/.env"
+# L'API de Wazuh exige une majuscule, une minuscule, un chiffre et un symbole.
+nouveau() { echo "Lab1.$(openssl rand -hex 16)"; }
 if [[ ! -f "$secrets" ]]; then
-  # L'API de Wazuh exige une majuscule, une minuscule, un chiffre et un symbole.
-  nouveau() { echo "Lab1.$(openssl rand -hex 16)"; }
   (
     umask 077
     cat >"$secrets" <<FIN
@@ -39,6 +39,12 @@ API_PASSWORD=$(nouveau)
 ADRESSE_AGENTS=127.0.0.1
 FIN
   )
+fi
+if ! grep -q '^INSCRIPTION_PASSWORD=' "$secrets"; then
+  cat >>"$secrets" <<FIN
+# Mot de passe demandé aux machines qui s'inscrivent (port 1515)
+INSCRIPTION_PASSWORD=$(nouveau)
+FIN
 fi
 lire() { sed -n "s/^$1=//p" "$secrets"; }
 
