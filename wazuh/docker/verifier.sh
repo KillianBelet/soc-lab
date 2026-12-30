@@ -40,6 +40,18 @@ essai "le tableau de bord parle à l'API" 200 admin "$(lire INDEXER_PASSWORD)" h
   -H 'osd-xsrf: true' -H 'Content-Type: application/json' -d '{"id":"1513629884013"}'
 
 echo
+echo "Inscription d'une machine"
+# On demande à s'inscrire sous le nom « intrus », sans mot de passe, comme le ferait un inconnu.
+reponse="$(printf "OSSEC A:'intrus'\n" |
+  timeout 10 openssl s_client -connect "$(lire ADRESSE_AGENTS):1515" -quiet 2>/dev/null || true)"
+if [[ "$reponse" == *"Invalid password"* ]]; then
+  echo "ok     refusée sans mot de passe"
+else
+  echo "ÉCHEC  réponse inattendue : ${reponse:-aucune}"
+  echecs=$((echecs + 1))
+fi
+
+echo
 echo "Ports ouverts sur le poste"
 docker compose -f "$racine/compose.yaml" ps --format '{{.Ports}}' | tr ',' '\n' | sed -n 's/^ *\(.*\)->.*/\1/p' | sort -u
 

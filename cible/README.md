@@ -80,3 +80,20 @@ L'attaquant est isolé **dans** la VM, avec sa propre adresse (`198.51.100.66`).
 ## Statut
 
 Reste à venir : agent Wazuh, `auditd`, raccordement au LAPI central.
+
+## Installer l'agent Wazuh
+
+Wazuh doit tourner sur le poste, avec `ADRESSE_AGENTS` renseignée : voir [`wazuh/README.md`](../wazuh/README.md).
+
+```bash
+multipass exec cible -- mkdir -p soc-lab
+multipass transfer -r cible cible:soc-lab/
+sed -n 's/^INSCRIPTION_PASSWORD=//p' wazuh/.env |
+  multipass exec cible -- sudo bash soc-lab/cible/installer-agent-wazuh.sh
+```
+
+Attendu : `Inscription réussie`, puis l'agent `cible` actif dans le tableau de bord, groupe `linux-lab`.
+
+- Le mot de passe passe par l'entrée standard : il n'est ni affiché, ni gardé dans l'historique. Il est effacé de la VM après l'inscription.
+- La version est figée (`apt-mark hold`) : un agent plus récent que le serveur est refusé.
+- Pour réinscrire la VM : retirer l'agent dans le tableau de bord, puis `sudo truncate -s 0 /var/ossec/etc/client.keys` dans la VM, et relancer le script.

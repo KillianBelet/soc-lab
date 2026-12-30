@@ -5,6 +5,7 @@ Wazuh **4.14.11** : indexeur, serveur, tableau de bord, agents.
 | Dossier | Contenu | Module |
 | --- | --- | --- |
 | `compose.yaml` | Point d'entrée : le fichier officiel de Wazuh, puis nos réglages | W1 |
+| `config/` | Réglages du serveur et des groupes d'agents, relus à chaque démarrage | W1 |
 | `docker/` | Nos réglages par-dessus wazuh-docker 4.14.11, préparation et vérification | W1 |
 | `decoders/` | Décodeurs maison (`labapp`, JSON CrowdSec) | W2 |
 | `rules/` | Règles maison, identifiants à partir de 100500 | W2, W4 |
@@ -55,6 +56,20 @@ Mettre cette adresse dans `ADRESSE_AGENTS` (fichier `wazuh/.env`), puis relancer
 
 Démarrer la VM avant Wazuh : si cette adresse n'existe pas encore, Docker refuse de démarrer le serveur (`cannot assign requested address`).
 
+## Brancher une machine
+
+Un **agent** est un petit programme installé sur la machine à surveiller. Il s'inscrit une fois (port 1515), reçoit sa propre clé, puis envoie ses journaux chiffrés (port 1514).
+
+L'inscription demande un mot de passe, `INSCRIPTION_PASSWORD` dans `wazuh/.env`. Sans lui, le serveur répond `Invalid password`. Le script de la VM est dans [`cible/`](../cible/README.md#installer-lagent-wazuh).
+
+Chaque machine appartient à un groupe, qui reçoit ses réglages du serveur : `config/groupes/linux-lab/agent.conf`. Une inscription dans un groupe inconnu est refusée.
+
+```bash
+docker compose -f wazuh/compose.yaml exec wazuh.manager /var/ossec/bin/agent_control -l
+```
+
+Attendu : `cible`, `Active`.
+
 ## À savoir
 
 - **Mémoire** : environ 2,6 Go au repos, sans agent, mesurés le 30 décembre 2026. Arrêter la pile avec `docker compose -f wazuh/compose.yaml stop`.
@@ -79,4 +94,4 @@ Chaque règle est accompagnée d'un cas de test pour `wazuh-logtest` (entrée, r
 
 ## Statut
 
-Pile installée. Agents, décodeurs et règles à venir.
+Pile installée, VM branchée. Décodeurs et règles à venir.
