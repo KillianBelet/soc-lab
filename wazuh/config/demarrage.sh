@@ -13,12 +13,5 @@ cat /lab/ossec.lab.conf >>"$ossec/etc/ossec.conf"
 (umask 027 && printf '%s\n' "$INSCRIPTION_PASSWORD" >"$ossec/etc/authd.pass")
 chown root:wazuh "$ossec/etc/authd.pass"
 
-# 3. Groupes de machines : un dossier par groupe
-for groupe in /lab/groupes/*/; do
-  cible="$ossec/etc/shared/$(basename "$groupe")"
-  mkdir -p "$cible"
-  cp "$groupe/agent.conf" "$cible/agent.conf"
-  chown -R wazuh:wazuh "$cible"
-  chmod 770 "$cible"
-  chmod 660 "$cible/agent.conf"
-done
+# 3. Groupes de machines : un dossier par groupe. Une erreur ne doit pas empêcher Wazuh de démarrer.
+bash /lab/groupes.sh || echo "Réglages des groupes inchangés." >&2
