@@ -68,12 +68,29 @@ Invoke-Command -VMName windows -Credential $compte {
 }
 ```
 
-Attendu : `True` pour 1514 et 1515, `False` pour les trois autres. Dans le tableau de bord, `net user` donne une alerte *Discovery activity*, règle 92031, niveau 3 : lister les comptes est souvent le premier geste d'un intrus.
+Attendu : `True` pour 1514 et 1515, `False` pour les trois autres. Dans le tableau de bord, `net user` donne deux alertes *Discovery activity*, niveau 3 : lister les comptes est souvent le premier geste d'un intrus. La règle 92033 voit `net.exe`, lancé par PowerShell. La 92031 voit `net1.exe`, que `net.exe` lance à son tour.
 
 Une commande comme `whoami` est bien notée par Sysmon, mais aucune règle de Wazuh ne la signale : l'événement arrive au serveur sans créer d'alerte.
 
+## Les fausses alertes de l'agent
+
+Mesuré le 30 décembre 2026 : des alertes 92205, niveau 9, « Powershell process created an executable file in Windows root folder ». Le fichier est `__PSScriptPolicyTest_*.ps1`, un essai que PowerShell écrit à son démarrage.
+
+C'est l'agent Wazuh qui lance ce PowerShell, pour comparer la VM aux bonnes pratiques du CIS (SCA). Pour savoir qui a lancé un programme, lire `ParentImage` dans l'événement Sysmon numéro 1 :
+
+```powershell
+Invoke-Command -VMName windows -Credential $compte {
+    Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Sysmon/Operational'; Id=1} |
+        Where-Object Message -like '*SysWOW64\WindowsPowerShell*' | Select-Object -First 3 |
+        ForEach-Object { ($_.Message -split "`r?`n") -match '^(UtcTime|CommandLine|ParentImage):'; '---' }
+}
+```
+
+Note CIS de la VM neuve : 24 %.
+
 ## Dépannage
 
+- **Aucune alerte dans le tableau de bord** : retirer l'étiquette `rule.level`, qui cache les niveaux bas.
 - **Le port 1515 ne répond pas** : vérifier que Wazuh tourne, puis relancer `preparer-poste.ps1`. Il remet le relais en place sans toucher à la VM.
 - **Mémoire** : arrêter la VM après chaque séance, `Stop-VM windows`.
 
