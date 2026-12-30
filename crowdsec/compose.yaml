@@ -3,7 +3,13 @@ services:
   crowdsec:
     image: crowdsecurity/crowdsec:v1.8.3
     environment:
-      COLLECTIONS: "crowdsecurity/nginx crowdsecurity/linux crowdsecurity/appsec-virtual-patching crowdsecurity/crs-4.31 crowdsecurity/crs-4.31-inband"
+      COLLECTIONS: >-
+        crowdsecurity/nginx
+        crowdsecurity/linux
+        crowdsecurity/appsec-virtual-patching
+        crowdsecurity/crs-4.31
+        crowdsecurity/crs-4.31-inband
+        crowdsecurity/appsec-bot-challenge
       DISABLE_PARSERS: "crowdsecurity/whitelists"
       BOUNCER_KEY_openresty: ${BOUNCER_KEY_OPENRESTY}
     volumes:
@@ -13,6 +19,7 @@ services:
       - ./parsers/s02-enrich/lab-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/lab-whitelist.yaml:ro
       - ./appsec-configs/lab-exclusions.yaml:/etc/crowdsec/appsec-configs/lab-exclusions.yaml:ro
       - ./appsec-configs/lab-regles.yaml:/etc/crowdsec/appsec-configs/lab-regles.yaml:ro
+      - ./appsec-configs/lab-debit.yaml:/etc/crowdsec/appsec-configs/lab-debit.yaml:ro
       - ./appsec-rules/vpatch-juiceshop-ftp.yaml:/etc/crowdsec/appsec-rules/vpatch-juiceshop-ftp.yaml:ro
       - cs-config:/etc/crowdsec
       - cs-data:/var/lib/crowdsec/data
@@ -38,6 +45,19 @@ services:
       - ./config/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
       - "127.0.0.1:8000:80"
+    depends_on: [crowdsec, juice-shop]
+  # Seconde entrée du même site, avec vérification des robots.
+  web-robots:
+    image: crowdsecurity/openresty@sha256:bdf79665afd1b535d03486c56d6f60a116ed903d2df1f4d52a9ab996cdbf27cf  # openresty + composant v1.2.5
+    environment:
+      API_URL: http://crowdsec:8080
+      API_KEY: ${BOUNCER_KEY_OPENRESTY}
+      APPSEC_URL: http://crowdsec:7423
+      APPSEC_FAILURE_ACTION: passthrough
+    volumes:
+      - ./config/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:8001:80"
     depends_on: [crowdsec, juice-shop]
   juice-shop:
     image: bkimminich/juice-shop@sha256:c8288fd89be5f223479806211603c3de10c62fc650bba101772f2aef5abeef0d  # 20.5.0

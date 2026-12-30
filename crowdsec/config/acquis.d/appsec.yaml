@@ -13,5 +13,7 @@ appsec_configs:
   - killianbelet/lab-exclusions
   # Règles écrites pour ce site.
   - killianbelet/lab-regles
+  # Au plus 5 essais de connexion par minute.
+  - killianbelet/lab-debit
 labels:
   type: appsec

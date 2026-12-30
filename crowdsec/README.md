@@ -36,7 +36,7 @@ Les sources fichier et journald sont sur la VM : voir [`cible/`](../cible/README
 
 ## Pare-feu applicatif
 
-OpenResty montre chaque requête à CrowdSec (port 7422, interne à Docker) avant de la transmettre à Juice Shop. Les règles maison sont dans `appsec-rules/`, les exceptions dans `appsec-configs/`. Voir [`docs/crowdsec/waf.md`](../docs/crowdsec/waf.md).
+OpenResty montre chaque requête à CrowdSec (port 7422, interne à Docker) avant de la transmettre à Juice Shop. Le service `web-robots` (<http://127.0.0.1:8001>) ouvre le même site avec une page de vérification des robots. Les règles maison sont dans `appsec-rules/`, les exceptions et la limite de débit dans `appsec-configs/`. Voir [`docs/crowdsec/waf.md`](../docs/crowdsec/waf.md).
 
 ## Notes
 - Ne pas monter acquis.d en lecture seule : l'entrypoint copie la config dans /etc/crowdsec.

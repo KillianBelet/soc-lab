@@ -21,6 +21,10 @@ visiteur -> OpenResty -- « je laisse passer ? » --> CrowdSec (port 7422)
 | Collections `crowdsecurity/crs-4.31` et `crs-4.31-inband` | `compose.yaml` | règles générales OWASP CRS, en observation ou en blocage |
 | `lab-exclusions.yaml` | `crowdsec/appsec-configs/` | exceptions pour Juice Shop |
 | `vpatch-juiceshop-ftp.yaml` | `crowdsec/appsec-rules/` | règle maison pour `/ftp` |
+| `lab-debit.yaml` | `crowdsec/appsec-configs/` | limite les essais de connexion |
+| Collection `crowdsecurity/appsec-bot-challenge` | `compose.yaml` | page de vérification des robots |
+| Service `web-robots`, port 8001 | `compose.yaml` | seconde entrée du site, avec vérification |
+| Écoute sur le port 7423 | `config/acquis.d/appsec-robots.yaml` | CrowdSec attend les requêtes de `web-robots` |
 | Écoute sur le port 7422 | `config/acquis.d/appsec.yaml` | CrowdSec attend les requêtes à examiner |
 | `APPSEC_URL` | `compose.yaml`, service `web` | OpenResty sait à qui demander |
 
@@ -124,10 +128,42 @@ Juice Shop laisse des fichiers secrets dans `/ftp`. Mesure du 30 décembre 2026,
 
 La règle cache la fuite, elle ne la répare pas : le vrai correctif est de retirer ces fichiers du site.
 
+## Limiter les essais de connexion
+
+`lab-debit.yaml` accepte 5 essais de connexion par minute et par adresse. Les suivants reçoivent l'erreur 429, « trop de requêtes ». Une place se libère toutes les 12 secondes.
+
+Mesure du 30 décembre 2026 (`debit-connexion.sh`) : 5 réponses 401, puis 3 réponses 429. La page d'accueil répond toujours 200, et la connexion remarche 15 secondes plus tard.
+
+| | Limite de débit | Ban |
+| --- | --- | --- |
+| Ce qui est refusé | la connexion, le temps que ça se calme | tout le site, plusieurs heures |
+| Un humain qui se trompe | attend quelques secondes | est coincé |
+
+Limite : le compte se fait par adresse. Un bureau entier derrière la même adresse partage les 5 essais, et une attaque lancée depuis cent adresses a cent fois 5 essais.
+
+## Reconnaître un robot
+
+`http://localhost:8001` ouvre le même site, mais montre d'abord une page de vérification. Le navigateur fait un petit calcul et décrit son environnement. CrowdSec donne des points à chaque signe d'automatisation et refuse à partir de 75. Un visiteur accepté reçoit un cookie valable 12 heures.
+
+Mesures du 30 décembre 2026 :
+
+| Visiteur | Résultat |
+| --- | --- |
+| Chromium normal | accepté, arrive sur Juice Shop |
+| Chromium piloté par Playwright | refusé, 570 points (`cdp`, `webdriver`...) |
+| `curl` (`robot.sh`) | bloqué sur la page de vérification, banni à la 11e demande sans réponse |
+
+- **La page de vérification répond 200**, pas 403 : pour savoir si on est passé, il faut lire la page.
+- **Une seconde entrée** : nos scripts sont des robots. Sur l'entrée principale, ils ne marcheraient plus.
+- **L'API est vérifiée aussi.** CrowdSec propose de l'exempter (`exclude-api`), mais un robot n'aurait qu'à l'appeler directement. Chez un client dont une application mobile utilise l'API, il faudrait cette exception.
+- **Les bons robots** (moteurs de recherche, supervision) ne sont pas exemptés ici. Sur un site public, ajouter les configurations `appsec-bot-challenge-exclude-search-engines` et `exclude-monitoring`.
+- **Au redémarrage de CrowdSec, tout le monde repasse la vérification** : la clé des cookies est tirée au hasard à chaque démarrage. En production, fixer `master_secret`, hors du dépôt.
+- **Processeur** : il faut un amd64 avec SSE4.1 ou un arm64. Sinon CrowdSec refuse de démarrer.
+
 ## À savoir
 
-- **Une adresse de l'allowlist n'est pas arrêtée par le WAF.** Le test part donc du conteneur attaquant, pas du poste.
+- **Une adresse de l'allowlist n'est pas arrêtée par le WAF**, ni par la limite de débit, ni par la vérification des robots. Les tests partent donc du conteneur attaquant. Pour voir la page de vérification depuis le poste, retirer son adresse de `lab-admin`, attendre une minute, puis la remettre.
 - **Si CrowdSec ne répond plus, les requêtes passent** (`APPSEC_FAILURE_ACTION: passthrough`), mais chaque page attend environ 3 secondes. `deny` ferait l'inverse : une panne de CrowdSec couperait le site.
-- **Le port 7422 n'est pas publié** sur le poste : seuls les conteneurs du lab y accèdent.
+- **Les ports 7422 et 7423 ne sont pas publiés** sur le poste : seuls les conteneurs du lab y accèdent.
 - **Configuration `virtual-patching` et non `appsec-default`** : la seconde attend aussi les règles de la collection `appsec-generic-rules`. Sans elles, CrowdSec refuse de démarrer.
 - **Le WAF ne connaît que ses règles.** Le CRS élargit aux attaques reconnaissables à leur forme. Une faille propre au site demande une règle maison.

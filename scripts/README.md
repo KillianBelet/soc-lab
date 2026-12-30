@@ -15,6 +15,8 @@
 | `attaques/waf-vpatch.sh` | Deux attaques web connues, pour voir le WAF refuser puis bannir | prêt |
 | `attaques/waf-crs.sh` | Six attaques web reconnues à leur forme : injection SQL, XSS, lecture de fichier | prêt |
 | `attaques/waf-ftp.sh` | Fichiers oubliés dans `/ftp`, pour voir la règle maison refuser les secrets | prêt |
+| `attaques/robot.sh` | Client sans navigateur face à la page de vérification des robots | prêt |
+| `attaques/debit-connexion.sh` | Huit essais de connexion, pour voir la limite de débit (erreur 429) | prêt |
 | `attaques/` | Autres attaques rejouables | à venir |
 | `export-*.sh` | Export des décisions CrowdSec et des alertes Wazuh | à venir |
 
