@@ -11,6 +11,7 @@
 | `recidive.sh` | Simule une force brute SSH, pour voir le ban s'allonger à chaque récidive | prêt |
 | `attaques/scan-web.sh` | Scan nikto du site du lab | prêt |
 | `attaques/ssh-bf.sh` | Force brute SSH contre la VM, à lancer dans la VM | prêt |
+| `attaques/waf-vpatch.sh` | Deux attaques web connues, pour voir le WAF refuser puis bannir | prêt |
 | `attaques/` | Autres attaques rejouables (injections) | à venir |
 | `export-*.sh` | Export des décisions CrowdSec et des alertes Wazuh | à venir |
 

@@ -34,6 +34,10 @@ Les sources fichier et journald sont sur la VM : voir [`cible/`](../cible/README
 
 `config/profiles.yaml` choisit la sanction : captcha pour les attaques web, ban de plus en plus long pour le reste. Chaque alerte est envoyée au conteneur `recepteur`. Voir [`docs/crowdsec/sanctions.md`](../docs/crowdsec/sanctions.md).
 
+## Pare-feu applicatif
+
+OpenResty montre chaque requête à CrowdSec (port 7422, interne à Docker) avant de la transmettre à Juice Shop. Voir [`docs/crowdsec/waf.md`](../docs/crowdsec/waf.md).
+
 ## Notes
 - Ne pas monter acquis.d en lecture seule : l'entrypoint copie la config dans /etc/crowdsec.
 - Le captcha utilise des clés de test publiques : elles acceptent tout le monde.

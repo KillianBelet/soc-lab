@@ -3,7 +3,7 @@ services:
   crowdsec:
     image: crowdsecurity/crowdsec:v1.8.3
     environment:
-      COLLECTIONS: "crowdsecurity/nginx crowdsecurity/linux"
+      COLLECTIONS: "crowdsecurity/nginx crowdsecurity/linux crowdsecurity/appsec-virtual-patching"
       DISABLE_PARSERS: "crowdsecurity/whitelists"
       BOUNCER_KEY_openresty: ${BOUNCER_KEY_OPENRESTY}
     volumes:
@@ -22,6 +22,10 @@ services:
     environment:
       API_URL: http://crowdsec:8080
       API_KEY: ${BOUNCER_KEY_OPENRESTY}
+      # Pare-feu applicatif : chaque requête est montrée à CrowdSec avant d'atteindre le site.
+      APPSEC_URL: http://crowdsec:7422
+      # Si le pare-feu applicatif ne répond pas : laisser passer (deny pour tout bloquer).
+      APPSEC_FAILURE_ACTION: passthrough
       # Clés de TEST publiées par Cloudflare : elles acceptent tout le monde.
       # https://developers.cloudflare.com/turnstile/troubleshooting/testing/
       CAPTCHA_PROVIDER: turnstile
