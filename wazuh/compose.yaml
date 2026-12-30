@@ -1,0 +1,7 @@
+---
+# Pile Wazuh : le fichier officiel, puis nos réglages par-dessus.
+# À lancer une fois avant le premier démarrage : bash wazuh/docker/preparer.sh
+include:
+  - path:
+      - docker/officiel/single-node/docker-compose.yml  # wazuh-docker 4.14.11, téléchargé, non versionné
+      - docker/surcharge.yaml

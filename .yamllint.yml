@@ -2,6 +2,7 @@ extends: default
 
 ignore: |
   .git/
+  wazuh/docker/officiel/
 
 rules:
   document-start: disable

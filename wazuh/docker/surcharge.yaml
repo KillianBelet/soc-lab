@@ -1,0 +1,36 @@
+---
+# Ce que le lab change au fichier officiel de Wazuh.
+# « !override » remplace la liste officielle au lieu de s'y ajouter.
+# Les mots de passe viennent de wazuh/.env : si un mot de passe manque, rien ne démarre.
+services:
+  # Le serveur : reçoit les journaux des agents et applique les règles.
+  wazuh.manager:
+    restart: "no"  # ne pas démarrer tout seul avec Docker : la pile est gourmande
+    ports: !override
+      # Les agents : fermés par défaut, ouverts à la VM avec ADRESSE_AGENTS.
+      - "${ADRESSE_AGENTS:-127.0.0.1}:1514:1514"
+      - "${ADRESSE_AGENTS:-127.0.0.1}:1515:1515"
+      - "127.0.0.1:55000:55000"
+    environment:
+      - INDEXER_PASSWORD=${INDEXER_PASSWORD:?lancer wazuh/docker/preparer.sh}
+      - API_PASSWORD=${API_PASSWORD:?lancer wazuh/docker/preparer.sh}
+
+  # L'indexeur : la base de données où les alertes sont rangées.
+  wazuh.indexer:
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - ./config/wazuh_indexer/internal_users.lab.yml:/usr/share/wazuh-indexer/config/opensearch-security/internal_users.yml
+
+  # Le tableau de bord : la page web.
+  wazuh.dashboard:
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:8443:5601"
+    environment:
+      - INDEXER_PASSWORD=${INDEXER_PASSWORD:?lancer wazuh/docker/preparer.sh}
+      - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD:?lancer wazuh/docker/preparer.sh}
+      - API_PASSWORD=${API_PASSWORD:?lancer wazuh/docker/preparer.sh}
+    volumes:
+      - ./config/wazuh_dashboard/wazuh.lab.yml:/usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml:ro

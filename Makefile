@@ -5,7 +5,7 @@ help: ## Liste les commandes
 
 lint: ## yamllint et shellcheck
 	yamllint -c .yamllint.yml .
-	find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 -r shellcheck -x
+	find . \( -path ./.git -o -path ./wazuh/docker/officiel \) -prune -o -name '*.sh' -print0 | xargs -0 -r shellcheck -x
 
 test: ## Tests du garde-fou
 	bash scripts/lib/guard_test.sh
