@@ -4,6 +4,12 @@
 source: appsec
 listen_addr: 0.0.0.0:7422
 appsec_configs:
+  # Failles précises et connues : bloque.
   - crowdsecurity/virtual-patching
+  # Attaques reconnues à leur forme (OWASP CRS) :
+  # crs-4.31 observe sans refuser, crs-4.31-inband refuse.
+  - crowdsecurity/crs-4.31-inband
+  # Exceptions pour Juice Shop, à activer après avoir mesuré les faux positifs.
+  - killianbelet/lab-exclusions
 labels:
   type: appsec

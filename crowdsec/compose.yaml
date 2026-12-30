@@ -3,7 +3,7 @@ services:
   crowdsec:
     image: crowdsecurity/crowdsec:v1.8.3
     environment:
-      COLLECTIONS: "crowdsecurity/nginx crowdsecurity/linux crowdsecurity/appsec-virtual-patching"
+      COLLECTIONS: "crowdsecurity/nginx crowdsecurity/linux crowdsecurity/appsec-virtual-patching crowdsecurity/crs-4.31 crowdsecurity/crs-4.31-inband"
       DISABLE_PARSERS: "crowdsecurity/whitelists"
       BOUNCER_KEY_openresty: ${BOUNCER_KEY_OPENRESTY}
     volumes:
@@ -11,6 +11,7 @@ services:
       - ./config/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
       - ./config/notifications/http.yaml:/etc/crowdsec/notifications/http.yaml:ro
       - ./parsers/s02-enrich/lab-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/lab-whitelist.yaml:ro
+      - ./appsec-configs/lab-exclusions.yaml:/etc/crowdsec/appsec-configs/lab-exclusions.yaml:ro
       - cs-config:/etc/crowdsec
       - cs-data:/var/lib/crowdsec/data
       - /var/run/docker.sock:/var/run/docker.sock:ro
