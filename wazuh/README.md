@@ -52,7 +52,7 @@ Tableau de bord : <https://localhost:8443>, compte `admin`, mot de passe `INDEXE
 multipass exec cible -- ip route show default    # l'adresse du poste suit le mot « via »
 ```
 
-Mettre cette adresse dans `ADRESSE_AGENTS` (fichier `wazuh/.env`), puis relancer `up -d`. Les deux ports n'écoutent alors que sur le réseau privé de la VM.
+Mettre cette adresse dans `ADRESSE_AGENTS` (fichier `wazuh/.env`), puis relancer `up -d`. Les deux ports écoutent alors sur le réseau privé de la VM, et toujours sur `127.0.0.1`, par où passe la VM Windows.
 
 Démarrer la VM avant Wazuh : si cette adresse n'existe pas encore, Docker refuse de démarrer le serveur (`cannot assign requested address`).
 
@@ -60,15 +60,15 @@ Démarrer la VM avant Wazuh : si cette adresse n'existe pas encore, Docker refus
 
 Un **agent** est un petit programme installé sur la machine à surveiller. Il s'inscrit une fois (port 1515), reçoit sa propre clé, puis envoie ses journaux chiffrés (port 1514).
 
-L'inscription demande un mot de passe, `INSCRIPTION_PASSWORD` dans `wazuh/.env`. Sans lui, le serveur répond `Invalid password`. Le script de la VM est dans [`cible/`](../cible/README.md#installer-lagent-wazuh).
+L'inscription demande un mot de passe, `INSCRIPTION_PASSWORD` dans `wazuh/.env`. Sans lui, le serveur répond `Invalid password`. Les scripts sont dans `cible/` : [Linux](../cible/README.md#installer-lagent-wazuh) et [Windows](../cible/windows.md).
 
-Chaque machine appartient à un groupe, qui reçoit ses réglages du serveur : `config/groupes/linux-lab/agent.conf`. Une inscription dans un groupe inconnu est refusée.
+Chaque machine appartient à un groupe, qui reçoit ses réglages du serveur : `config/groupes/<groupe>/agent.conf`. `linux-lab` est vide pour l'instant, `windows-lab` demande la lecture du journal de Sysmon. Une inscription dans un groupe inconnu est refusée.
 
 ```bash
 docker compose -f wazuh/compose.yaml exec wazuh.manager /var/ossec/bin/agent_control -l
 ```
 
-Attendu : `cible`, `Active`.
+Attendu : `cible` et `windows`, `Active`.
 
 ## À savoir
 
@@ -94,4 +94,4 @@ Chaque règle est accompagnée d'un cas de test pour `wazuh-logtest` (entrée, r
 
 ## Statut
 
-Pile installée, VM branchée. Décodeurs et règles à venir.
+Pile installée, VM Linux et Windows branchées. Décodeurs et règles à venir.
