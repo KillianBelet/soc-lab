@@ -6,7 +6,7 @@ Version : CrowdSec 1.8.3 en Docker. Un scénario **détecte**. Un profil **déci
 scénario : « cette IP attaque » -> alerte -> profils -> décision (captcha ou ban) + notification
 ```
 
-## Les trois profils
+## Les quatre profils
 
 Fichier : [`crowdsec/config/profiles.yaml`](../../crowdsec/config/profiles.yaml). CrowdSec le lit de haut en bas et s'arrête au premier profil qui correspond (`on_success: break`).
 
@@ -15,6 +15,7 @@ Fichier : [`crowdsec/config/profiles.yaml`](../../crowdsec/config/profiles.yaml)
 | 1 | `captcha_http` | une IP, scénario `crowdsecurity/http-*` | captcha, 1 h |
 | 2 | `default_ip_remediation` | une IP, tout autre scénario | ban : 4 h, puis 8 h, puis 12 h... |
 | 3 | `default_range_remediation` | une plage d'adresses | ban, 4 h |
+| 4 | `trace_wazuh` | une alerte sans sanction | aucune, juste une ligne pour Wazuh ([export](export-wazuh.md)) |
 
 Si le profil 2 était placé en premier, il prendrait aussi les attaques web : plus personne n'aurait de captcha.
 

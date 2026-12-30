@@ -1,0 +1,19 @@
+---
+# Écrit chaque alerte sur une ligne JSON, dans un fichier que Wazuh lira.
+type: file
+name: file_wazuh  # nom utilisé dans profiles.yaml
+log_level: info
+# Une ligne par alerte : Wazuh lit le fichier ligne par ligne.
+# Tout est rangé sous « crowdsec », car Wazuh réserve certains noms de premier niveau.
+format: |
+  {{range . -}}
+  {"crowdsec": {"program": "crowdsec", "time": "{{.StopAt}}", "alert": {{. | toJson}}}}
+  {{end -}}
+log_path: /var/log/crowdsec-export/alerts.json
+# À 10 Mo, le fichier est archivé et un nouveau commence. Trois archives gardées.
+rotate:
+  enabled: true
+  max_size: 10
+  max_files: 3
+  max_age: 7
+  compress: true

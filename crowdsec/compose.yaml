@@ -16,6 +16,7 @@ services:
       - ./config/acquis.d:/etc/crowdsec/acquis.d
       - ./config/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
       - ./config/notifications/http.yaml:/etc/crowdsec/notifications/http.yaml:ro
+      - ./config/notifications/file.yaml:/etc/crowdsec/notifications/file.yaml:ro
       - ./parsers/s02-enrich/lab-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/lab-whitelist.yaml:ro
       - ./appsec-configs/lab-exclusions.yaml:/etc/crowdsec/appsec-configs/lab-exclusions.yaml:ro
       - ./appsec-configs/lab-regles.yaml:/etc/crowdsec/appsec-configs/lab-regles.yaml:ro
@@ -23,10 +24,23 @@ services:
       - ./appsec-rules/vpatch-juiceshop-ftp.yaml:/etc/crowdsec/appsec-rules/vpatch-juiceshop-ftp.yaml:ro
       - cs-config:/etc/crowdsec
       - cs-data:/var/lib/crowdsec/data
+      # Alertes en JSON, à partager avec le futur conteneur Wazuh.
+      - cs-export:/var/log/crowdsec-export
       - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
       - "127.0.0.1:8080:8080"
       - "127.0.0.1:6060:6060"
+    depends_on:
+      droits-export:
+        condition: service_completed_successfully
+  # Tourne une seconde puis s'arrête : donne le dossier d'export à « nobody »,
+  # le compte sans droits qui écrit les notifications. Sans cela, CrowdSec ne démarre pas.
+  droits-export:
+    image: crowdsecurity/crowdsec:v1.8.3
+    entrypoint: ["chown", "nobody:nobody", "/var/log/crowdsec-export"]
+    network_mode: none
+    volumes:
+      - cs-export:/var/log/crowdsec-export
   web:
     image: crowdsecurity/openresty@sha256:bdf79665afd1b535d03486c56d6f60a116ed903d2df1f4d52a9ab996cdbf27cf  # openresty + composant v1.2.5
     environment:
@@ -70,3 +84,4 @@ services:
 volumes:
   cs-config: {}
   cs-data: {}
+  cs-export: {}
