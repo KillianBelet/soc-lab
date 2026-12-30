@@ -1,6 +1,6 @@
 # cible/
 
-Préparation de la VM cible **Ubuntu 24.04 LTS**.
+Préparation de la VM cible **Ubuntu 24.04 LTS**. Pour la VM Windows : [windows.md](windows.md).
 
 La VM héberge les services attaqués (`sshd`, `nginx`, `labapp`) et les agents de sécurité :
 

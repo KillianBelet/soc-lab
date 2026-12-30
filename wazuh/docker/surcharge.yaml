@@ -7,7 +7,10 @@ services:
   wazuh.manager:
     restart: "no"  # ne pas démarrer tout seul avec Docker : la pile est gourmande
     ports: !override
-      # Les agents : fermés par défaut, ouverts à la VM avec ADRESSE_AGENTS.
+      # Les agents : toujours ouverts au poste lui-même (la VM Windows passe par là),
+      # et à la VM cible avec ADRESSE_AGENTS.
+      - "127.0.0.1:1514:1514"
+      - "127.0.0.1:1515:1515"
       - "${ADRESSE_AGENTS:-127.0.0.1}:1514:1514"
       - "${ADRESSE_AGENTS:-127.0.0.1}:1515:1515"
       - "127.0.0.1:55000:55000"
