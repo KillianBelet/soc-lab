@@ -1,0 +1,29 @@
+---
+# Juice Shop laisse traîner des sauvegardes et des secrets dans /ftp.
+# La règle dit ce qui est permis et refuse tout le reste : un nouveau fichier oublié est protégé d'office.
+name: killianbelet/vpatch-juiceshop-ftp
+description: "Fichier non public demandé dans /ftp de Juice Shop"
+rules:
+  - and:
+      # 1. La requête vise un fichier de /ftp...
+      - zones: [URI]
+        transform: [urldecode, urldecode, lowercase]
+        match:
+          type: regex
+          value: '^/+ftp/+[^/]'
+      # 2. ...et ce n'est ni les mentions légales, ni le PDF d'une commande.
+      - zones: [URI]
+        transform: [urldecode, urldecode, lowercase]
+        match:
+          type: regex
+          value: '^/ftp/(legal\.md|order_[0-9a-z-]+\.pdf)$'
+          not: true
+labels:
+  type: exploit
+  service: http
+  confidence: 3
+  spoofable: 0
+  behavior: "http:exploit"
+  label: "Juice Shop : fichier non public de /ftp"
+  classification:
+    - attack.T1190

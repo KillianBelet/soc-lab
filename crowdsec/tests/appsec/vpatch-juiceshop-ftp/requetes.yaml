@@ -1,0 +1,44 @@
+---
+# Requêtes envoyées à un site vide protégé par la règle : 403 = refusée, 404 = passée (le fichier n'existe pas).
+id: vpatch-juiceshop-ftp
+info:
+  name: vpatch-juiceshop-ftp
+  author: killianbelet
+  severity: info
+  description: Fichiers de /ftp refusés, sauf les fichiers publics
+  tags: appsec-testing
+http:
+  - method: GET
+    path:
+      # Doivent être refusées
+      - "{{BaseURL}}/ftp/incident-support.kdbx"
+      - "{{BaseURL}}/ftp/coupons_2013.md.bak%2500.md"
+      - "{{BaseURL}}/FTP/coupons_2013.md.bak%2500.md"
+      - "{{BaseURL}}/ftp/coupons_2013.md%2ebak%2500.md"
+      - "{{BaseURL}}/%66tp/coupons_2013.md.bak"
+      - "{{BaseURL}}/%2566tp/coupons_2013.md.bak"
+      - "{{BaseURL}}/ftp//coupons_2013.md.bak%2500.md"
+      - "{{BaseURL}}/ftp/coupons_2013.md.bak%2500legal.md"
+      # Doivent passer
+      - "{{BaseURL}}/ftp"
+      - "{{BaseURL}}/ftp/"
+      - "{{BaseURL}}/ftp/legal.md"
+      - "{{BaseURL}}/ftp/order_5267-f73dcd000abcc353.pdf"
+      - "{{BaseURL}}/ftp-guide/legal.md.bak"
+    matchers:
+      - type: dsl
+        condition: and
+        dsl:
+          - "status_code_1 == 403"
+          - "status_code_2 == 403"
+          - "status_code_3 == 403"
+          - "status_code_4 == 403"
+          - "status_code_5 == 403"
+          - "status_code_6 == 403"
+          - "status_code_7 == 403"
+          - "status_code_8 == 403"
+          - "status_code_9 == 404"
+          - "status_code_10 == 404"
+          - "status_code_11 == 404"
+          - "status_code_12 == 404"
+          - "status_code_13 == 404"

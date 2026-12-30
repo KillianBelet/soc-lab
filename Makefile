@@ -10,8 +10,9 @@ lint: ## yamllint et shellcheck
 test: ## Tests du garde-fou
 	bash scripts/lib/guard_test.sh
 
-hubtest: ## Tests des parseurs et scénarios CrowdSec (Docker requis)
+hubtest: ## Tests des parseurs, scénarios et règles de pare-feu CrowdSec (Docker requis)
 	bash crowdsec/tests/hubtest.sh
+	bash crowdsec/tests/appsectest.sh
 
 secrets: ## Recherche de secrets avec gitleaks
 	gitleaks detect --source . --config .gitleaks.toml --redact

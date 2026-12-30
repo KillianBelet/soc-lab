@@ -1,0 +1,4 @@
+---
+appsec-rules:
+  - ./appsec-rules/killianbelet/vpatch-juiceshop-ftp.yaml
+nuclei_template: requetes.yaml
