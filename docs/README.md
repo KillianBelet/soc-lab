@@ -12,6 +12,7 @@
 | [crowdsec/waf.md](crowdsec/waf.md) | Pare-feu applicatif : refuser une requête d'attaque avant qu'elle atteigne le site | prêt |
 | [crowdsec/export-wazuh.md](crowdsec/export-wazuh.md) | Écrire les alertes dans un fichier JSON que Wazuh lira | prêt |
 | [crowdsec/urgence.md](crowdsec/urgence.md) | Fiche réflexe : bloquer ou débloquer en urgence | prêt |
+| [wazuh/architecture.md](wazuh/architecture.md) | Carte du serveur Wazuh : programmes, fichiers, index, trajet d'une alerte | prêt |
 | `crowdsec-wazuh.md` | CrowdSec et Wazuh ensemble : flux et corrélation | à venir |
 | [incident-report-template.md](incident-report-template.md) | Modèle de rapport d'incident | prêt |
 | [adr/](adr/) | Décisions d'architecture | en cours |
