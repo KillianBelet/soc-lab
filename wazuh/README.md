@@ -5,7 +5,7 @@ Wazuh **4.14.11** : indexeur, serveur, tableau de bord, agents.
 | Dossier | Contenu | Module |
 | --- | --- | --- |
 | `compose.yaml` | Point d'entrée : le fichier officiel de Wazuh, puis nos réglages | W1 |
-| `config/` | Réglages du serveur et des groupes d'agents, relus à chaque démarrage | W1 |
+| `config/` | Réglages du serveur, relus à chaque démarrage, et des groupes d'agents | W1 |
 | `docker/` | Nos réglages par-dessus wazuh-docker 4.14.11, préparation et vérification | W1 |
 | `decoders/` | Décodeurs maison (`labapp`, JSON CrowdSec) | W2 |
 | `rules/` | Règles maison, identifiants à partir de 100500 | W2, W4 |
@@ -62,13 +62,41 @@ Un **agent** est un petit programme installé sur la machine à surveiller. Il s
 
 L'inscription demande un mot de passe, `INSCRIPTION_PASSWORD` dans `wazuh/.env`. Sans lui, le serveur répond `Invalid password`. Les scripts sont dans `cible/` : [Linux](../cible/README.md#installer-lagent-wazuh) et [Windows](../cible/windows.md).
 
-Chaque machine appartient à un groupe, qui reçoit ses réglages du serveur : `config/groupes/<groupe>/agent.conf`. `linux-lab` est vide pour l'instant, `windows-lab` demande la lecture du journal de Sysmon. Une inscription dans un groupe inconnu est refusée.
+Chaque machine appartient à un groupe, qui reçoit ses réglages du serveur : `config/groupes/<groupe>/agent.conf`. Une inscription dans un groupe inconnu est refusée.
 
 ```bash
 docker compose -f wazuh/compose.yaml exec wazuh.manager /var/ossec/bin/agent_control -l
 ```
 
 Attendu : `cible` et `windows`, `Active`.
+
+## Régler les machines depuis le serveur
+
+| Groupe | Machines | Réglages envoyés |
+| --- | --- | --- |
+| `linux-lab` | `cible` | étiquettes `env=lab` et `role=cible`, lecture du journal de `labapp` |
+| `web` | `cible` | étiquettes `role=web` et `service=nginx` |
+| `windows-lab` | `windows` | lecture du journal de Sysmon |
+
+Modifier `config/groupes/<groupe>/agent.conf`, puis :
+
+```bash
+docker compose -f wazuh/compose.yaml exec wazuh.manager bash /lab/groupes.sh
+```
+
+Le script vérifie chaque fichier avec `verify-agent-conf`, puis les met en place. À la moindre erreur, il ne change rien. L'agent reçoit le fichier et se recharge seul : compter environ une minute, sans redémarrer ni Wazuh ni la machine.
+
+**L'agent ne lit plus rien pendant qu'il se recharge**, une trentaine de secondes. Par défaut, il saute ce qui a été écrit entre-temps : dans nos essais, 8 lignes sur 12 n'ont créé aucune alerte. Avec `<only-future-events>no</only-future-events>` dans le `<localfile>`, il reprend où il s'était arrêté : 21 lignes sur 21 retrouvées. À mettre sur chaque journal important.
+
+Ajouter une machine à un deuxième groupe (`001` est son numéro dans `agent_control -l`) :
+
+```bash
+docker compose -f wazuh/compose.yaml exec wazuh.manager /var/ossec/bin/agent_groups -a -i 001 -g web -q
+```
+
+Les réglages des deux groupes s'additionnent. Si les deux donnent une valeur à la même étiquette, le **dernier groupe ajouté** gagne : `cible` est dans `linux-lab` puis `web`, donc ses alertes portent `role=web`.
+
+Les étiquettes se lisent dans chaque alerte, sous `agent.labels`.
 
 ## À savoir
 

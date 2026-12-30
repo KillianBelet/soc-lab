@@ -63,7 +63,7 @@ Le détail (ports, flux, application de test `labapp`) est dans [docs/architectu
 
 ### Wazuh
 
-- [ ] **W1. Socle** : indexeur, serveur, tableau de bord, agents et groupes
+- [x] **W1. Socle** : indexeur, serveur, tableau de bord, agents et groupes
 - [ ] **W2. Collecte et règles** : décodeurs, règles 100500 et suivantes, listes CDB, MITRE ATT&CK
 - [ ] **W3. Surveillance des postes** : FIM, SCA, inventaire, vulnérabilités, YARA
 - [ ] **W4. Réponse et intégrations** : active response, intégrations, alertes CrowdSec dans Wazuh

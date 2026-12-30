@@ -46,7 +46,7 @@ echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4
 apt-get update -q </dev/null
 
 echo "2. Agent $VERSION, inscrit auprès de $serveur"
-export WAZUH_MANAGER="$serveur" WAZUH_AGENT_NAME="cible" WAZUH_AGENT_GROUP="linux-lab"
+export WAZUH_MANAGER="$serveur" WAZUH_AGENT_NAME="cible" WAZUH_AGENT_GROUP="linux-lab,web"
 apt-get install -y -q "wazuh-agent=$VERSION-1" </dev/null
 # Un agent plus récent que le serveur serait refusé : pas de mise à jour automatique.
 apt-mark hold wazuh-agent

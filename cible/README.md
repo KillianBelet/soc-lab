@@ -92,7 +92,7 @@ sed -n 's/^INSCRIPTION_PASSWORD=//p' wazuh/.env |
   multipass exec cible -- sudo bash soc-lab/cible/installer-agent-wazuh.sh
 ```
 
-Attendu : `Inscription réussie`, puis l'agent `cible` actif dans le tableau de bord, groupe `linux-lab`.
+Attendu : `Inscription réussie`, puis l'agent `cible` actif dans le tableau de bord, groupes `linux-lab` et `web`.
 
 - Le mot de passe passe par l'entrée standard : il n'est ni affiché, ni gardé dans l'historique. Il est effacé de la VM après l'inscription.
 - La version est figée (`apt-mark hold`) : un agent plus récent que le serveur est refusé.
