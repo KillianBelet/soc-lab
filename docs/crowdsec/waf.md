@@ -43,6 +43,19 @@ docker compose -f crowdsec/compose.yaml exec crowdsec cscli metrics show appsec
 
 Attendu : 200, 403, 200, 403, puis 403. La troisième requête prouve que seule l'attaque était refusée. La cinquième prouve que l'adresse est maintenant bannie.
 
+Quatre alertes, pour deux attaques :
+
+| Raison | Type | Vu par | Décision |
+| --- | --- | --- | --- |
+| `vpatch-env-access` | `waf` | le WAF | aucune |
+| `vpatch-CVE-2017-9841` | `waf` | le WAF | aucune |
+| `appsec-vpatch` | `crowdsec` | un seau qui compte les refus du WAF | ban |
+| `CVE-2017-9841` | `crowdsec` | les journaux : une requête refusée y est écrite aussi | ban |
+
+L'attaque PHPUnit suffit donc à bannir à elle seule, par les journaux. `cscli decisions list` n'affiche que le ban le plus long et résume l'autre par « 1 duplicated entries skipped ».
+
+`cscli alerts list --ip ADRESSE` ne montre que les alertes qui ont une décision : les alertes `waf` n'y sont pas.
+
 Pour lire la règle qui a bloqué :
 
 ```bash
