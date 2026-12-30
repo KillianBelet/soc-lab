@@ -12,6 +12,7 @@ decisions:
     duration: 1h
 notifications:
   - http_default
+  - file_wazuh
 on_success: break
 ---
 # 2. Tout le reste : ban, plus long à chaque récidive (4 h, 8 h, 12 h...).
@@ -25,6 +26,7 @@ decisions:
 duration_expr: "Sprintf('%dh', (GetDecisionsCount(Alert.GetValue()) + 1) * 4)"
 notifications:
   - http_default
+  - file_wazuh
 on_success: break
 ---
 # 3. Une plage d'adresses entière : ban fixe (profil livré avec CrowdSec).
@@ -36,4 +38,13 @@ decisions:
     duration: 4h
 notifications:
   - http_default
+  - file_wazuh
+on_success: break
+---
+# 4. Alerte sans sanction (ex. limite de débit dépassée) : aucune décision, juste une trace pour Wazuh.
+name: trace_wazuh
+filters:
+  - Alert.Remediation == false
+notifications:
+  - file_wazuh
 on_success: break

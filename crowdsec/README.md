@@ -34,6 +34,10 @@ Les sources fichier et journald sont sur la VM : voir [`cible/`](../cible/README
 
 `config/profiles.yaml` choisit la sanction : captcha pour les attaques web, ban de plus en plus long pour le reste. Chaque alerte est envoyée au conteneur `recepteur`. Voir [`docs/crowdsec/sanctions.md`](../docs/crowdsec/sanctions.md).
 
+## Export pour Wazuh
+
+Chaque alerte est aussi écrite, une ligne JSON par alerte, dans le volume `cs-export`. Voir [`docs/crowdsec/export-wazuh.md`](../docs/crowdsec/export-wazuh.md).
+
 ## Pare-feu applicatif
 
 OpenResty montre chaque requête à CrowdSec (port 7422, interne à Docker) avant de la transmettre à Juice Shop. Le service `web-robots` (<http://127.0.0.1:8001>) ouvre le même site avec une page de vérification des robots. Les règles maison sont dans `appsec-rules/`, les exceptions et la limite de débit dans `appsec-configs/`. Voir [`docs/crowdsec/waf.md`](../docs/crowdsec/waf.md).
