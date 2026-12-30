@@ -1,0 +1,9 @@
+---
+# Limitation de débit : au plus 5 essais de connexion par minute et par adresse.
+# Au-delà, erreur 429 (« trop de requêtes ») sans bannir : la connexion redevient possible peu après.
+name: killianbelet/lab-debit
+inband:
+  pre_eval:
+    - filter: req.Method == "POST" && lower(req.URL.Path) matches "^/+rest/+user/+login/*$"
+      apply:
+        - RateLimit("connexion", "5/m")

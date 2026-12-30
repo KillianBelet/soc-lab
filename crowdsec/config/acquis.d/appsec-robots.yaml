@@ -1,0 +1,15 @@
+---
+# Détection de robots, sur une seconde entrée du site (http://localhost:8001).
+# Séparée de l'entrée principale : les scripts du lab sont des robots, ils n'y passeraient plus.
+source: appsec
+listen_addr: 0.0.0.0:7423
+appsec_configs:
+  # Note le navigateur sur les signes d'automatisation et montre la page de vérification.
+  - crowdsecurity/appsec-bot-challenge-scoring
+  # Refuse à partir de 75 points.
+  - crowdsecurity/appsec-bot-challenge-scoring-balanced
+  # Images, scripts, robots.txt : pas de vérification.
+  - crowdsecurity/appsec-bot-challenge-exclude-static
+  - crowdsecurity/appsec-bot-challenge-exclude-crawler-files
+labels:
+  type: appsec
