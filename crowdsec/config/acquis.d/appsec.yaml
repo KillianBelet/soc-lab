@@ -1,0 +1,9 @@
+---
+# Pare-feu applicatif (WAF) : CrowdSec reçoit ici les requêtes que lui montre OpenResty.
+# Port joignable dans le réseau Docker seulement : ne pas le publier dans compose.yaml.
+source: appsec
+listen_addr: 0.0.0.0:7422
+appsec_configs:
+  - crowdsecurity/virtual-patching
+labels:
+  type: appsec
