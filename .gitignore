@@ -16,6 +16,7 @@ crowdsec/config/*.key
 # Données et volumes des conteneurs
 crowdsec/data/
 crowdsec/db/
+*.sql
 wazuh/docker/volumes/
 wazuh/docker/officiel/
 *.db

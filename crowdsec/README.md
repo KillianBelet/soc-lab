@@ -12,7 +12,7 @@ bash crowdsec/preparer.sh ADRESSE_DU_POSTE        # une seule fois
 docker compose -f crowdsec/compose.yaml up -d     # puis attendre environ une minute
 ```
 
-`preparer.sh` crée la clé du composant web et l'adresse du poste dans `.env`, et les certificats dans `pki/`. Rien de tout cela n'est versionné.
+`preparer.sh` crée la clé du composant web, le mot de passe de la base et l'adresse du poste dans `.env`, et les certificats dans `pki/`. Rien de tout cela n'est versionné.
 
 ## Vérifier
 - `docker compose exec crowdsec cscli version` : v1.8.3
@@ -43,6 +43,33 @@ bash crowdsec/raccorder-vm.sh
 Attendu : `Raccordement réussi`, puis `cible@...` dans la liste des machines et `pare-feu-cible@...` dans celle des composants, tous deux en `tls`.
 
 Les certificats durent un an. Pour les renouveler : relancer `preparer.sh`, redémarrer la pile (`up -d --force-recreate`), puis `raccorder-vm.sh`.
+
+## Base de données
+
+Alertes, décisions et machines sont rangées dans PostgreSQL 17 (`config/base.yaml`). Pourquoi, et ce que cela change : [ADR 0004](../docs/adr/0004-postgresql-crowdsec.md).
+
+```bash
+docker compose exec postgres psql -U crowdsec -c 'SELECT value, scenario, type, until FROM decisions ORDER BY id DESC LIMIT 5'
+```
+
+**Venir de SQLite** : la nouvelle base est vide. Depuis la racine du dépôt :
+
+```bash
+bash crowdsec/preparer.sh ADRESSE_DU_POSTE        # ajoute le mot de passe de la base
+docker compose -f crowdsec/compose.yaml up -d     # puis attendre environ une minute
+bash crowdsec/raccorder-vm.sh                     # vérifie la VM, et autorise l'adresse du poste vue par la VM
+```
+
+Les autres adresses ajoutées à la main dans l'allowlist, comme celle du navigateur du poste, sont à remettre : [autoriser.md](../docs/crowdsec/autoriser.md).
+
+**Revenir à SQLite** : l'ancien fichier est toujours dans le volume `cs-data`. Annuler la modification de `compose.yaml`, puis effacer l'identité locale de CrowdSec, enregistrée dans l'autre base :
+
+```bash
+docker compose run --rm --no-deps --entrypoint rm crowdsec -f /etc/crowdsec/local_api_credentials.yaml
+docker compose up -d --remove-orphans
+```
+
+**Sauvegarder** : `docker compose exec -T postgres pg_dump -U crowdsec crowdsec > sauvegarde.sql`. Le fichier contient des adresses IP : ne pas le versionner.
 
 ## Sources d'acquisition
 

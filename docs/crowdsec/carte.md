@@ -21,7 +21,7 @@ Version : CrowdSec 1.8.3 en Docker. Config dans le volume `cs-config` monté sur
 | `hub/` | Copie du Hub téléchargée. Éléments installés = liens : copier avant de modifier | cscli |
 | `dev.yaml`, `user.yaml` | Exemples de config (variantes dev et utilisateur, chemins en variables) livrés avec l'image | non utilisés : `config.yaml` fait foi |
 
-Autres emplacements : base SQLite `/var/lib/crowdsec/data/crowdsec.db` (alertes et décisions, purge après 168 h / 5000 entrées). Clé du composant OpenResty : `BOUNCER_KEY_OPENRESTY` dans `crowdsec/.env` (côté hôte, jamais versionné), côté moteur déclarée par la variable `BOUNCER_KEY_openresty` du compose.
+Autres emplacements : base SQLite `/var/lib/crowdsec/data/crowdsec.db` par défaut, PostgreSQL dans ce lab depuis l’[ADR 0004](../adr/0004-postgresql-crowdsec.md) (alertes et décisions, purge après 168 h / 5000 entrées). Clé du composant OpenResty : `BOUNCER_KEY_OPENRESTY` dans `crowdsec/.env` (côté hôte, jamais versionné), côté moteur déclarée par la variable `BOUNCER_KEY_openresty` du compose.
 
 ## Qui fait quoi
 - **Log processor** : lit les logs (acquisition), parse, détecte (scénarios), envoie les alertes au LAPI.

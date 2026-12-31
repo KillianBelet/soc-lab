@@ -24,5 +24,6 @@
 | [0001](adr/0001-versions-epinglees.md) | Versions épinglées : CrowdSec 1.8.3 et Wazuh 4.14.11 |
 | [0002](adr/0002-plage-identifiants-regles-wazuh.md) | Plage d'identifiants des règles Wazuh maison |
 | [0003](adr/0003-liste-blanche-lab.md) | Désactiver la liste blanche des IP privées dans le lab |
+| [0004](adr/0004-postgresql-crowdsec.md) | Ranger les données de CrowdSec dans PostgreSQL |
 
 Nouvel ADR : copier [adr/0000-template.md](adr/0000-template.md), numéroter à la suite.
