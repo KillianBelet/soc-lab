@@ -1,0 +1,15 @@
+---
+groups:
+  - name: capteurs
+    rules:
+      # Chaque agent fait signe au serveur central toutes les minutes.
+      - alert: CapteurMuet
+        expr: time() - cs_machines_last_heartbeat_timestamp > 300
+        annotations:
+          summary: "{{ $labels.machine }} ne fait plus signe depuis plus de 5 minutes"
+      # Sans serveur central, plus aucun signe de vie n'est connu : l'alerte du dessus se tairait aussi.
+      - alert: CentralInjoignable
+        expr: up{job="crowdsec"} == 0
+        for: 2m
+        annotations:
+          summary: "Prometheus ne joint plus le serveur central CrowdSec"

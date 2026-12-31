@@ -47,7 +47,7 @@ services:
       # Le serveur central, ouvert à la VM cible.
       - "${ADRESSE_LAPI:?lancer crowdsec/preparer.sh}:8080:8080"
       - "127.0.0.1:6060:6060"
-    networks: [default, base]
+    networks: [default, base, mesures]
     depends_on:
       droits-export:
         condition: service_completed_successfully
@@ -115,6 +115,36 @@ services:
     image: bkimminich/juice-shop@sha256:c8288fd89be5f223479806211603c3de10c62fc650bba101772f2aef5abeef0d  # 20.5.0
   recepteur:
     image: mendhak/http-https-echo@sha256:f55000d9196bd3c853d384af7315f509d21ffb85de315c26e9874033b9f83e15  # 37
+  # Relève les chiffres de CrowdSec et déclenche les alertes : http://127.0.0.1:9090
+  prometheus:
+    image: prom/prometheus@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c  # 3.17.0
+    volumes:
+      - ./mesures:/etc/prometheus:ro
+      - cs-mesures:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks: [mesures]
+  # Affiche les tableaux de bord : http://127.0.0.1:3000
+  grafana:
+    image: grafana/grafana@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7  # 13.4.1
+    environment:
+      # Lecture seule et sans compte : ouvert sur ce poste uniquement, tout se règle dans mesures/.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/soc-lab/tableaux/capteurs.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - ./mesures/grafana/source.yaml:/etc/grafana/provisioning/datasources/source.yaml:ro
+      - ./mesures/grafana/tableaux.yaml:/etc/grafana/provisioning/dashboards/tableaux.yaml:ro
+      - ./mesures/tableaux:/etc/soc-lab/tableaux:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [mesures]
+    depends_on: [prometheus]
   attaquant:
     build: ../scripts/attaquant
     profiles: [attaque]
@@ -124,6 +154,8 @@ volumes:
   cs-data: {}
   cs-export: {}
   cs-base: {}
+  cs-mesures: {}
 networks:
   base:
     internal: true
+  mesures: {}

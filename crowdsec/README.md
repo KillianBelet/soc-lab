@@ -97,6 +97,10 @@ Les sources fichier et journald sont sur la VM : voir [`cible/`](../cible/README
 
 Chaque alerte est aussi écrite, une ligne JSON par alerte, dans le volume `cs-export`. Voir [`docs/crowdsec/export-wazuh.md`](../docs/crowdsec/export-wazuh.md).
 
+## Mesures
+
+Tableau de bord sur <http://127.0.0.1:3000>, chiffres et alertes sur <http://127.0.0.1:9090>. Configuration dans `mesures/`, mode d'emploi : [mesures.md](../docs/crowdsec/mesures.md).
+
 ## Pare-feu applicatif
 
 OpenResty montre chaque requête à CrowdSec (port 7422, interne à Docker) avant de la transmettre à Juice Shop. Le service `web-robots` (<http://127.0.0.1:8001>) ouvre le même site avec une page de vérification des robots. Les règles maison sont dans `appsec-rules/`, les exceptions et la limite de débit dans `appsec-configs/`. Voir [`docs/crowdsec/waf.md`](../docs/crowdsec/waf.md).
