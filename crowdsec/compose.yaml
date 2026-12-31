@@ -2,6 +2,8 @@
 services:
   crowdsec:
     image: crowdsecurity/crowdsec:v1.8.3
+    # S'il perd sa base de données, CrowdSec s'arrête : Docker le relance jusqu'à ce qu'elle revienne.
+    restart: on-failure
     environment:
       COLLECTIONS: >-
         crowdsecurity/nginx
@@ -21,9 +23,12 @@ services:
       LAPI_KEY_FILE: /etc/crowdsec/ssl/serveur-key.pem
       AGENTS_ALLOWED_OU: agent-ou
       BOUNCERS_ALLOWED_OU: bouncer-ou
+      # Lu par config/base.yaml.
+      DB_PASSWORD: ${DB_PASSWORD:?lancer crowdsec/preparer.sh}
     volumes:
       - ./config/acquis.d:/etc/crowdsec/acquis.d
       - ./config/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
+      - ./config/base.yaml:/etc/crowdsec/config.yaml.local:ro
       - ./config/notifications/http.yaml:/etc/crowdsec/notifications/http.yaml:ro
       - ./config/notifications/file.yaml:/etc/crowdsec/notifications/file.yaml:ro
       - ./parsers/s02-enrich/lab-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/lab-whitelist.yaml:ro
@@ -42,9 +47,28 @@ services:
       # Le serveur central, ouvert à la VM cible.
       - "${ADRESSE_LAPI:?lancer crowdsec/preparer.sh}:8080:8080"
       - "127.0.0.1:6060:6060"
+    networks: [default, base]
     depends_on:
       droits-export:
         condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+  # La base de données : alertes, décisions, machines enregistrées.
+  # Aucun port ouvert, et un réseau à part : ni le site vulnérable ni l'attaquant ne peuvent la joindre.
+  postgres:
+    image: postgres@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57  # 17.12
+    environment:
+      POSTGRES_USER: crowdsec
+      POSTGRES_DB: crowdsec
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?lancer crowdsec/preparer.sh}
+    volumes:
+      - cs-base:/var/lib/postgresql/data
+    networks: [base]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "crowdsec", "-d", "crowdsec"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
   # Tourne une seconde puis s'arrête : donne le dossier d'export à « nobody »,
   # le compte sans droits qui écrit les notifications. Sans cela, CrowdSec ne démarre pas.
   droits-export:
@@ -99,3 +123,7 @@ volumes:
   cs-config: {}
   cs-data: {}
   cs-export: {}
+  cs-base: {}
+networks:
+  base:
+    internal: true

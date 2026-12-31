@@ -1,0 +1,11 @@
+---
+# Range les données de CrowdSec dans PostgreSQL plutôt que dans un fichier SQLite.
+# Monté dans /etc/crowdsec/config.yaml.local, qui complète la configuration d'origine.
+db_config:
+  type: postgresql
+  host: postgres
+  port: 5432
+  user: crowdsec
+  password: ${DB_PASSWORD}
+  db_name: crowdsec
+  sslmode: disable  # réseau interne à Docker, réservé à CrowdSec et à la base

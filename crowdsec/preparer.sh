@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Prépare la pile CrowdSec : clé du composant web, et certificats du lab.
+# Prépare la pile CrowdSec : mots de passe, et certificats du lab.
 # Usage : bash crowdsec/preparer.sh ADRESSE_DU_POSTE_VUE_PAR_LA_VM
 # Exemple : bash crowdsec/preparer.sh 10.97.0.1
-# Relancé, il garde la clé et l'autorité existantes, et refait les autres certificats.
+# Relancé, il garde les mots de passe et l'autorité existants, et refait les autres certificats.
 set -euo pipefail
 
 adresse="${1:-}"
@@ -28,6 +28,9 @@ touch "$secrets"
 if [[ -n "$(tail -c 1 "$secrets")" ]]; then echo >>"$secrets"; fi # finit la dernière ligne
 if ! grep -q '^BOUNCER_KEY_OPENRESTY=' "$secrets"; then
   echo "BOUNCER_KEY_OPENRESTY=$(openssl rand -hex 32)" >>"$secrets"
+fi
+if ! grep -q '^DB_PASSWORD=' "$secrets"; then
+  echo "DB_PASSWORD=$(openssl rand -hex 32)" >>"$secrets"
 fi
 sed -i '/^ADRESSE_LAPI=/d' "$secrets"
 echo "ADRESSE_LAPI=$adresse" >>"$secrets"
