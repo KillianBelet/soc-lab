@@ -11,6 +11,7 @@
 | [crowdsec/autoriser.md](crowdsec/autoriser.md) | Qui ne jamais bannir : allowlists et listes blanches | prêt |
 | [crowdsec/waf.md](crowdsec/waf.md) | Pare-feu applicatif : refuser une requête d'attaque avant qu'elle atteigne le site | prêt |
 | [crowdsec/export-wazuh.md](crowdsec/export-wazuh.md) | Écrire les alertes dans un fichier JSON que Wazuh lira | prêt |
+| [crowdsec/mesures.md](crowdsec/mesures.md) | Surveiller CrowdSec lui-même : Prometheus, Grafana, alerte sur un capteur muet | prêt |
 | [crowdsec/urgence.md](crowdsec/urgence.md) | Fiche réflexe : bloquer ou débloquer en urgence | prêt |
 | [wazuh/architecture.md](wazuh/architecture.md) | Carte du serveur Wazuh : programmes, fichiers, index, trajet d'une alerte | prêt |
 | `crowdsec-wazuh.md` | CrowdSec et Wazuh ensemble : flux et corrélation | à venir |

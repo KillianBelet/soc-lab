@@ -1,0 +1,7 @@
+---
+apiVersion: 1
+providers:
+  - name: soc-lab
+    type: file
+    options:
+      path: /etc/soc-lab/tableaux

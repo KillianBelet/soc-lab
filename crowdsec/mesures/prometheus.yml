@@ -1,0 +1,13 @@
+---
+# Toutes les 15 secondes, Prometheus relève les chiffres du serveur central.
+# Le serveur central connaît le dernier signe de vie de chaque agent :
+# la VM est donc surveillée sans lui ouvrir de port.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files:
+  - alertes.yml
+scrape_configs:
+  - job_name: crowdsec
+    static_configs:
+      - targets: ["crowdsec:6060"]
