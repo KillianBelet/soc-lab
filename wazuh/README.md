@@ -86,7 +86,7 @@ docker compose -f wazuh/compose.yaml exec wazuh.manager bash /lab/groupes.sh
 
 Le script vérifie chaque fichier avec `verify-agent-conf`, puis les met en place. À la moindre erreur, il ne change rien. L'agent reçoit le fichier et se recharge seul : compter environ une minute, sans redémarrer ni Wazuh ni la machine.
 
-**L'agent ne lit plus rien pendant qu'il se recharge**, une trentaine de secondes. Par défaut, il saute ce qui a été écrit entre-temps : dans nos essais, 8 lignes sur 12 n'ont créé aucune alerte. Avec `<only-future-events>no</only-future-events>` dans le `<localfile>`, il reprend où il s'était arrêté : 21 lignes sur 21 retrouvées. À mettre sur chaque journal important.
+**L'agent ne lit plus rien pendant qu'il se recharge** : entre 3 et 9 secondes sur la VM, une trentaine sur un agent de test en conteneur. Par défaut, il saute ce qui a été écrit entre-temps : sur la VM, 2 lignes sur 30 n'ont créé aucune alerte. Avec `<only-future-events>no</only-future-events>` dans le `<localfile>`, il reprend où il s'était arrêté : sur l'agent de test, aucune ligne perdue. À mettre sur chaque journal important.
 
 Ajouter une machine à un deuxième groupe (`001` est son numéro dans `agent_control -l`) :
 

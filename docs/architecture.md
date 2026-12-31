@@ -31,6 +31,29 @@ flowchart LR
   WIN --> WZ
 ```
 
+## Un serveur central, deux capteurs
+
+```mermaid
+sequenceDiagram
+  participant A as Attaquant
+  participant VM as VM : CrowdSec
+  participant P as Poste : LAPI
+  participant FW as VM : pare-feu
+  participant W as Poste : OpenResty
+  A->>VM: force brute SSH
+  VM->>P: alerte (certificat agent-ou)
+  Note over P: le profil décide : ban 4 h
+  FW->>P: quoi de neuf ? (toutes les 10 s, certificat bouncer-ou)
+  P-->>FW: bannir cette adresse
+  A-xFW: SSH ne répond plus
+  A->>W: visite le site
+  W->>P: cette adresse est-elle bannie ?
+  P-->>W: oui
+  W-->>A: 403
+```
+
+Chaque machine repère les attaques avec ses propres scénarios. Seul le poste décide de la sanction, avec `crowdsec/config/profiles.yaml`. Les échanges sont chiffrés, et une machine sans certificat signé par l'autorité du lab est refusée.
+
 ## Principes
 
 - **Local uniquement.** Interfaces web sur `127.0.0.1`. Les ports dont la VM a besoin (8080 pour le LAPI CrowdSec, 1514 et 1515 pour Wazuh) sont ouverts au seul sous-réseau virtuel.

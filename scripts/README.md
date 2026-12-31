@@ -10,6 +10,7 @@
 | `rejeu.sh` | Rejoue un ancien journal dans un CrowdSec jetable | prêt |
 | `parcours-normal.sh` | Visite normale de Juice Shop, pour trouver les faux positifs du WAF | prêt |
 | `recidive.sh` | Simule une force brute SSH, pour voir le ban s'allonger à chaque récidive | prêt |
+| `visiter-avec.sh` | Visite le site avec une adresse choisie, pour voir si elle est bannie | prêt |
 | `attaques/scan-web.sh` | Scan nikto du site du lab | prêt |
 | `attaques/ssh-bf.sh` | Force brute SSH contre la VM, à lancer dans la VM | prêt |
 | `attaques/waf-vpatch.sh` | Deux attaques web connues, pour voir le WAF refuser puis bannir | prêt |

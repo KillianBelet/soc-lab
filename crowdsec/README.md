@@ -1,16 +1,48 @@
 # Pile CrowdSec
 
-CrowdSec 1.8.3 (LAPI + log processor), OpenResty avec composant de remédiation, Juice Shop, et un récepteur qui affiche les notifications. Tout écoute sur 127.0.0.1.
+CrowdSec 1.8.3 (LAPI + log processor), OpenResty avec composant de remédiation, Juice Shop, et un récepteur qui affiche les notifications. Tout écoute sur 127.0.0.1, sauf le LAPI (port 8080), ouvert aussi à la VM.
 
 ## Démarrage
-1. `echo "BOUNCER_KEY_OPENRESTY=$(openssl rand -hex 32)" > .env` (jamais versionné)
-2. `docker compose up -d`, puis attendre environ une minute (téléchargement du Hub)
+Depuis la racine du dépôt, **VM démarrée** : Docker ne peut pas ouvrir le port sur une adresse qui n'existe pas encore (`cannot assign requested address`).
+
+```bash
+multipass start cible
+multipass exec cible -- ip route show default     # l'adresse du poste suit le mot « via »
+bash crowdsec/preparer.sh ADRESSE_DU_POSTE        # une seule fois
+docker compose -f crowdsec/compose.yaml up -d     # puis attendre environ une minute
+```
+
+`preparer.sh` crée la clé du composant web et l'adresse du poste dans `.env`, et les certificats dans `pki/`. Rien de tout cela n'est versionné.
 
 ## Vérifier
 - `docker compose exec crowdsec cscli version` : v1.8.3
 - `docker compose exec crowdsec cscli lapi status`
 - `docker compose exec crowdsec cscli bouncers list` : openresty, synchro récente
 - `curl -sI http://127.0.0.1:8000 | head -1` : 200
+
+## Serveur central
+
+Le LAPI du poste reçoit les alertes du poste **et** de la VM, et distribue les décisions aux deux.
+
+| Certificat | Rôle (OU) | Droit |
+| --- | --- | --- |
+| `pki/cible/agent.pem` | `agent-ou` | envoyer des alertes, les relire, et lever un ban |
+| `pki/cible/pare-feu.pem` | `bouncer-ou` | lire les décisions, rien d'autre |
+| `pki/serveur/serveur.pem` | aucun | prouver que le serveur est le bon |
+
+`agent.pem` est le plus sensible des deux : avec sa clé, un voleur pourrait faire bannir des innocents ou lever son propre ban.
+
+La clé de l'autorité, `pki/autorite/ca-key.pem`, ne quitte jamais le poste : qui la possède peut fabriquer un certificat accepté par le serveur.
+
+Relier la VM, une fois installée ([`cible/`](../cible/README.md)) :
+
+```bash
+bash crowdsec/raccorder-vm.sh
+```
+
+Attendu : `Raccordement réussi`, puis `cible@...` dans la liste des machines et `pare-feu-cible@...` dans celle des composants, tous deux en `tls`.
+
+Les certificats durent un an. Pour les renouveler : relancer `preparer.sh`, redémarrer la pile (`up -d --force-recreate`), puis `raccorder-vm.sh`.
 
 ## Sources d'acquisition
 
