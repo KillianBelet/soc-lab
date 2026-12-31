@@ -4,9 +4,10 @@
 # au premier profil qui correspond : l'ordre compte.
 
 # 1. Attaque web : captcha. Un humain le résout et continue, un robot reste dehors.
+# Sauf si l'alerte vient de la VM : son pare-feu ne sait pas afficher un captcha, seulement bannir.
 name: captcha_http
 filters:
-  - Alert.Remediation == true && Alert.GetScope() == "Ip" && Alert.GetScenario() startsWith "crowdsecurity/http-"
+  - Alert.Remediation == true && Alert.GetScope() == "Ip" && Alert.GetScenario() startsWith "crowdsecurity/http-" && not (Alert.MachineID startsWith "cible@")
 decisions:
   - type: captcha
     duration: 1h

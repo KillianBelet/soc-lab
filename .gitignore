@@ -8,6 +8,7 @@
 *.jks
 
 # Identifiants CrowdSec générés
+crowdsec/pki/
 crowdsec/config/local_api_credentials.yaml
 crowdsec/config/online_api_credentials.yaml
 crowdsec/config/*.key

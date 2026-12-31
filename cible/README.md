@@ -23,7 +23,7 @@ multipass transfer -r cible cible:soc-lab/
 multipass exec cible -- sudo bash soc-lab/cible/installer-crowdsec.sh
 ```
 
-Le script installe nginx et CrowdSec 1.8.3, copie `acquis.d/` dans `/etc/crowdsec/acquis.d/` et installe les collections `linux` et `nginx`. CrowdSec tourne seul pour l'instant, avec son propre LAPI.
+Le script installe nginx et CrowdSec 1.8.3, copie `acquis.d/` dans `/etc/crowdsec/acquis.d/` et installe les collections `linux` et `nginx`. À ce stade, CrowdSec tourne seul, avec son propre LAPI.
 
 | Fichier | Source | Type |
 | --- | --- | --- |
@@ -77,9 +77,42 @@ L'attaquant est isolé **dans** la VM, avec sa propre adresse (`198.51.100.66`).
 
 Éviter `nft list ruleset` : il affiche aussi les milliers d'adresses de la liste communautaire.
 
+## Relier la VM au serveur central
+
+Après l'installation de CrowdSec **et** du pare-feu, pile CrowdSec du poste démarrée ([`crowdsec/`](../crowdsec/README.md)) :
+
+```bash
+bash crowdsec/raccorder-vm.sh
+```
+
+La VM continue de lire ses journaux et de repérer les attaques. Mais c'est le poste qui décide, et la VM applique ses décisions. Au moindre problème, le script remet les réglages d'avant.
+
+### Vérifier
+
+```bash
+multipass transfer -r scripts cible:soc-lab/
+multipass exec cible -- sudo bash soc-lab/scripts/attaques/ssh-bf.sh attaque
+docker compose -f crowdsec/compose.yaml exec crowdsec cscli decisions list
+```
+
+Attendu : l'attaque a eu lieu dans la VM, et l'adresse `198.51.100.66` est bannie **sur le poste**. Pour constater que le site la refuse aussi, le visiter avec cette adresse, puis avec une autre :
+
+```bash
+bash scripts/visiter-avec.sh 198.51.100.66 198.51.100.67
+```
+
+Attendu : `403` pour la première, `200` pour la seconde.
+
+### À savoir
+
+- **Si le poste est éteint, la VM n'est plus protégée contre les nouvelles attaques.** Les bans déjà reçus restent tant que le pare-feu tourne. Si la VM redémarre sans le poste, CrowdSec et le pare-feu attendent, sans bloquer. Ils repartent seuls, en une minute au plus après le retour du poste.
+- `cscli machines`, `bouncers` et `allowlists` ne marchent plus dans la VM : les lancer sur le poste. `cscli decisions` et `cscli alerts` marchent des deux côtés.
+- `installer-pare-feu.sh` s'utilise avant le raccordement, pas après.
+- Une attaque web vue par la VM donne un ban, pas un captcha : un pare-feu ne sait pas afficher de page.
+
 ## Statut
 
-Reste à venir : agent Wazuh, `auditd`, raccordement au LAPI central.
+Reste à venir : `auditd`.
 
 ## Installer l'agent Wazuh
 
